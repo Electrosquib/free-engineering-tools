@@ -1,0 +1,42 @@
+@import "../assets/design/theme.css";
+
+/* Shared layout tokens: 8px spacing rhythm, 12px cards, 44px touch targets. */
+:root {
+  --spacing-rhythm: 8px;
+  --card-radius: 12px;
+  --touch-target: 44px;
+  --grid-columns-desktop: 4;
+  --grid-columns-tablet: 2;
+  --grid-columns-narrow: 1;
+}
+
+/* No horizontal scroll. */
+html, body { overflow-x: hidden; }
+
+/* 4-col desktop, 2 tablet, 1 narrow responsive grid. */
+.card-grid {
+  display: grid;
+  gap: var(--spacing-rhythm);
+  grid-template-columns: repeat(var(--grid-columns-narrow), 1fr);
+}
+
+@media (min-width: 640px) {
+  .card-grid { grid-template-columns: repeat(var(--grid-columns-tablet), 1fr); }
+}
+
+@media (min-width: 960px) {
+  .card-grid { grid-template-columns: repeat(var(--grid-columns-desktop), 1fr); }
+}
+
+/* 12px cards, 44px touch targets on interactive buttons. */
+.card {
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.button {
+  min-height: var(--touch-target);
+  background: var(--button);
+  color: var(--button-text);
+}

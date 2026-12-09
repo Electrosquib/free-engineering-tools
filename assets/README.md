@@ -1,0 +1,14 @@
+# Free Engineering Tools — implementation asset pack
+Domain: freeengineeringtools.com. Use home-light.png and home-dark.png as the primary visual references. Other images are layout alternatives, not literal production specifications. The UI boards contain inconsistent gold accents, sample counts and example calculations; the theme tokens and verified math override them. Never publish mock counts. The RC example at 1 kHz, 1 kΩ and 100 nF is approximately -1.445 dB, not -3.01 dB.
+
+## Implementation handoff
+Build Astro static output with TypeScript, reusable calculator components, local JSON specifications, Pagefind search, KaTeX formulas and lazy-loaded charts. No backend, database, accounts, runtime AI or server functions. Deploy to commercial-compatible static hosting such as Cloudflare Pages. Use the SVG logo variants, favicon, blueprint and icons; inline icons to inherit currentColor. Use Inter and JetBrains Mono if obtained from their official open-license distributions, otherwise system sans and monospace. Fonts are not bundled.
+
+## Design rules
+Use design/tokens.json and theme.css as authoritative. Blue links, dark readable text on light surfaces, light readable text on dark surfaces. No yellow text on white. Aim for WCAG AA contrast (4.5:1 normal text, 3:1 large text and relevant UI boundaries); test actual rendered combinations. 8px spacing rhythm, 12px cards, 44px touch targets, restrained shadows. Support system theme and persistent manual override, applied before paint. Use 4-column discipline cards on desktop, 2 on tablet, 1 on narrow screens. No horizontal scrolling.
+
+## Page layouts
+Home: header, search hero and blueprint, benefits, reserved banner ad, category cards, popular tools and quick access, footer. Directory: search, filters, category links, accessible results. Workspace: optional desktop sidebar, favorites and recent tools stored locally. Simple calculator: parameters, diagram, results, formula, example, related tools. Advanced calculator: parameters and results beside chart, theory, worked example, references, related tools. Stack on mobile with results immediately after inputs. All reference text is pre-rendered HTML. Ads must not obstruct inputs or cause layout shifts; use consent as required and configure real publisher IDs only after approval.
+
+## Quality gates
+Each tool requires verified equations, unit conversion, invalid-input handling, independent reference cases, assumptions, citations and tests. Safety-critical tools require qualified review. Use canonical URLs, sitemap, descriptive titles, unique useful content, breadcrumbs and accessible navigation. Do not generate thin duplicate pages. Test keyboard navigation, both themes, mobile and desktop, static build and math. Start with 100 validated tools as a target, not a published claim. The supplied assets are design inputs, not a finished website or a complete production codebase.

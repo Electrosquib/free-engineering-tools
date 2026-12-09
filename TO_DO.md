@@ -2,7 +2,7 @@
 
 Seven execution steps mapped from PROJECT_SPEC.md §22 (9 phases). Each step is a bounded, testable batch.
 
-## Step 1 — Website foundation & design system (Phase 1)
+## Step 1 — Website foundation & design system (Phase 1) — DONE (commit 6377657)
 - Initialize Astro static project + TypeScript strict config.
 - Establish directory structure (src/, automation/, tests/, scripts/, docs/, .github/).
 - Integrate branding assets (logos, favicon, hero blueprint, icons) from `assets/`.
@@ -11,7 +11,7 @@ Seven execution steps mapped from PROJECT_SPEC.md §22 (9 phases). Each step is 
 - Implement responsive layouts (no horizontal scroll, 8px rhythm, 44px targets, 12px cards).
 - Configure testing (Vitest) and build tooling.
 
-## Step 2 — Approved design implementation (Phase 2)
+## Step 2 — Approved design implementation (Phase 2) — DONE
 - Implement approved homepage ("Engineering made simpler." + search hero + blueprint; benefits: Free to use, No sign-up, Instant results; reserved banner ad slot only).
 - Implement category pages.
 - Implement Pagefind static client-side search.

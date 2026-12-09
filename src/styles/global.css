@@ -33,6 +33,7 @@ html, body { overflow-x: hidden; }
   border-radius: var(--card-radius);
   background: var(--surface);
   border: 1px solid var(--border);
+  padding: calc(var(--spacing-rhythm) * 2);
 }
 
 .button {

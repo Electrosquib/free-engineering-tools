@@ -1,7 +1,8 @@
 ---
 // Shared layout: header + footer + global styles applied before paint.
 // Theme toggle: system theme + persistent manual override via LocalStorage.
-import themeCSS from "../styles/global.css";
+// Theme tokens are defined in src/styles/tokens.css and applied via CSS custom properties.
+// The toggle script below runs before paint to set the initial theme.
 ---
 
 <!doctype html>
@@ -11,25 +12,20 @@ import themeCSS from "../styles/global.css";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/assets/brand/favicon.svg" />
     <title>Free Engineering Tools — Engineering made simpler</title>
-    <slot />
-    <style set={(themeCSS)} />
+    <link rel="stylesheet" href="/styles/tokens.css" />
   </head>
   <body>
     <header class="site-header">
       <img src="/assets/brand/logo-light.svg" alt="Free Engineering Tools" class="site-logo" />
       <nav>
         <a href="/">Home</a>
-        <a href="/search/">Search calculators</a>
+        <a href="/calculators/electrical">Electrical calculators</a>
       </nav>
       <button id="theme-toggle" class="button" aria-label="Toggle theme">
-        <!-- sun.svg / moon.svg icons inherit currentColor -->
         <img src="/assets/icons/sun.svg" alt="" width="20" height="20" />
         <img src="/assets/icons/moon.svg" alt="" width="20" height="20" />
       </button>
     </header>
-    <main>
-      <slot />
-    </main>
     <footer class="site-footer">
       <p>© Free Engineering Tools — freeengineeringtools.com</p>
       <p>Results are for reference only; verify safety-critical designs with a qualified professional.</p>

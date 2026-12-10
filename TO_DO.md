@@ -11,14 +11,14 @@ Seven execution steps mapped from PROJECT_SPEC.md §22 (9 phases). Each step is 
 - Implement responsive layouts (no horizontal scroll, 8px rhythm, 44px targets, 12px cards).
 - Configure testing (Vitest) and build tooling.
 
-## Step 2 — Approved design implementation (Phase 2) — DONE
-- Implement approved homepage ("Engineering made simpler." + search hero + blueprint; benefits: Free to use, No sign-up, Instant results; reserved banner ad slot only).
-- Implement category pages.
-- Implement Pagefind static client-side search.
-- Implement both calculator layouts (simple + advanced).
-- Implement shared UI components.
-- Implement advertisement placeholders.
-- Verify visual consistency in both themes (mockups are visual reference only — never publish mock counts).
+## Step 2 — Engine registry + schema-conformant pages (Phase 2) — engine core DONE, design implementation deferred
+- Engine schema (typed TS: CalculatorSpec, CalculatorInput, EngineResult, LayoutKind) + calculator registry with derived counts — DONE.
+- Ohm's law engine functions (ohmsResistance/ohmsVoltage/ohmsCurrent) with zero-division + non-finite guards — DONE.
+- Engine unit tests (tests/engine.test.ts) — DONE.
+- Category registry (9 categories + categoryById lookup) + electrical listing page (src/pages/calculators/electrical.astro) — DONE.
+- Approved homepage design (search hero, benefits, reserved ad slot) — TODO (Pagefind not installed; /search links removed).
+- Layout components (layout-a/layout-b), shared UI components, ad placeholders — TODO (deferred).
+- Visual consistency verification in both themes (mockups are visual reference only — never publish mock counts) — TODO (deferred).
 
 ## Step 3 — Calculator engine (Phase 3)
 - Implement calculator specification schema (JSON/typed TS).

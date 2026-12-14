@@ -1,0 +1,25 @@
+---
+import MainLayout from "../../layouts/main.astro";
+import { categories } from "../../categories/index";
+import { engineRegistry, counts } from "../../engine/index";
+---
+
+<MainLayout title="All Calculators">
+  <h1>All Calculators</h1>
+  <p class="lead">
+    {counts.published()} published · {counts.pending()} pending verification.
+  </p>
+
+  <div class="card-grid">
+    {categories.map(cat => {
+      const n = engineRegistry.specs.filter(s => s.category.id === cat.id).length;
+      return (
+        <a class="card" href={`/calculators/${cat.id}/`}>
+          <h3>{cat.name}</h3>
+          <p>{cat.description}</p>
+          <span class="count">{n} calculator{n === 1 ? "" : "s"}</span>
+        </a>
+      );
+    })}
+  </div>
+</MainLayout>

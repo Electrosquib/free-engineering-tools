@@ -77,6 +77,7 @@ export function fromSiBase(si: number, unit: InputUnit): EngineResult {
  */
 export function formatResult(result: EngineResult, format = ""): string {
   if (result.kind === "error") return `Error: ${result.reason}`;
+  if (result.kind === "empty") return "Result: —";
   const suffix = format ? ` ${format}` : "";
   return `Result: ${result.value}${suffix}`;
 }

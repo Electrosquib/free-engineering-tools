@@ -10,6 +10,8 @@ export interface ValidationRule {
   max?: number;
   /** Require a non-zero value (e.g. a divisor). */
   required?: boolean;
+  /** Allow a blank field (e.g. "solve for this quantity"). */
+  optional?: boolean;
 }
 
 /** Validate one raw input value against its spec entry and rules. */
@@ -18,7 +20,9 @@ export function validateInput(
   input: CalculatorInput,
   rule: ValidationRule = {},
 ): EngineResult {
-  if (raw === "" || raw === null || raw === undefined) {
+  const blank = raw === "" || raw === null || raw === undefined;
+  if (blank) {
+    if (rule.optional) return { kind: "empty" };
     return { kind: "error", reason: `${input.label} is required.` };
   }
   const value = typeof raw === "number" ? raw : Number(String(raw).trim());
@@ -37,20 +41,20 @@ export function validateInput(
   return { kind: "ok", value };
 }
 
-/** Collect every validated value, or the first error reason. */
+/** Collect every validated value (null for a blank optional field), or the first error. */
 export function validateValues(
   raws: unknown[],
   inputs: CalculatorInput[],
   rules: ValidationRule[] = [],
-): { ok: true; values: number[] } | { ok: false; reason: string } {
+): { ok: true; values: (number | null)[] } | { ok: false; reason: string } {
   if (raws.length !== inputs.length) {
     return { ok: false, reason: "Input count does not match the calculator definition." };
   }
-  const values: number[] = [];
+  const values: (number | null)[] = [];
   for (let i = 0; i < inputs.length; i++) {
     const result = validateInput(raws[i], inputs[i], rules[i] ?? {});
     if (result.kind === "error") return { ok: false, reason: result.reason };
-    values.push(result.value);
+    values.push(result.kind === "empty" ? null : result.value);
   }
   return { ok: true, values };
 }

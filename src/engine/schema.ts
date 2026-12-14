@@ -13,6 +13,7 @@ export type PublishStatus = 'published' | 'unpublished';
  * division by zero, and out-of-domain values return an explicit error. */
 export type EngineResult =
   | { kind: 'ok'; value: number }
+  | { kind: 'empty' }
   | { kind: 'error'; reason: string };
 
 export interface InputUnit {

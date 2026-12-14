@@ -78,4 +78,14 @@ describe("validateValues", () => {
       reason: "Current is required and cannot be zero.",
     });
   });
+
+  it("lets an optional blank field through as null", () => {
+    expect(
+      validateValues(["12", "", "6"], [volts, amps, volts], [
+        { min: 0, optional: true },
+        { min: 0, optional: true },
+        { min: 0, optional: true },
+      ]),
+    ).toEqual({ ok: true, values: [12, null, 6] });
+  });
 });

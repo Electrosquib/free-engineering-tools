@@ -1,8 +1,9 @@
 ---
 // Shared layout: header + footer + global styles applied before paint.
 // Theme toggle: system theme + persistent manual override via LocalStorage.
-// Theme tokens are defined in src/styles/tokens.css and applied via CSS custom properties.
+// global.css imports assets/design/theme.css; Vite bundles it into dist.
 // The toggle script below runs before paint to set the initial theme.
+import "../styles/global.css";
 ---
 
 <!doctype html>
@@ -12,7 +13,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/assets/brand/favicon.svg" />
     <title>Free Engineering Tools — Engineering made simpler</title>
-    <link rel="stylesheet" href="/styles/tokens.css" />
   </head>
   <body>
     <header class="site-header">
@@ -26,6 +26,9 @@
         <img src="/assets/icons/moon.svg" alt="" width="20" height="20" />
       </button>
     </header>
+    <main>
+      <slot />
+    </main>
     <footer class="site-footer">
       <p>© Free Engineering Tools — freeengineeringtools.com</p>
       <p>Results are for reference only; verify safety-critical designs with a qualified professional.</p>

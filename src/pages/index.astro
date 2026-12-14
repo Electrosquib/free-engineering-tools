@@ -1,4 +1,5 @@
 ---
+import MainLayout from '../layouts/main.astro';
 import { engineRegistry } from '../engine/index';
 import { categories } from '../categories/index';
 
@@ -6,37 +7,30 @@ const publishedCount = engineRegistry.specs.filter(s => s.publishStatus === 'pub
 const pendingCount = engineRegistry.specs.filter(s => s.verificationStatus === 'pending').length;
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Free Engineering Tools — Engineering made simpler</title>
-  </head>
-  <body>
-    <main class="hero">
-      <h1>Engineering made simpler.</h1>
-      <p>Free, browser-only calculators for electrical and mechanical engineering — no sign-up, instant results.</p>
-      <a class="button" href="/calculators/electrical">Explore the electrical calculators</a>
-    </main>
+<MainLayout>
+  <section class="hero">
+    <h1>Engineering made simpler.</h1>
+    <p>Free, browser-only calculators for electrical and mechanical engineering — no sign-up, instant results.</p>
+    <a class="button" href="/calculators/electrical">Explore the electrical calculators</a>
+  </section>
 
-    <section class="benefits">
-      <ul>
-        <li>Free to use</li>
-        <li>No sign-up</li>
-        <li>Instant results</li>
-      </ul>
-    </section>
+  <section class="benefits">
+    <ul>
+      <li>Free to use</li>
+      <li>No sign-up</li>
+      <li>Instant results</li>
+    </ul>
+  </section>
 
-    <div class="card-grid">
-      {categories.map(cat => <a class="card" href={`/calculators/${cat.id}/`} title={cat.name}> {cat.name} </a>)}
-    </div>
+  <div class="card-grid">
+    {categories.map(cat => <a class="card" href={`/calculators/${cat.id}/`} title={cat.name}>{cat.name}</a>)}
+  </div>
 
-    <div class="ad-slot">
-      <p>Reserved banner ad slot</p>
-    </div>
+  <div class="ad-slot">
+    <p>Reserved banner ad slot</p>
+  </div>
 
-    <footer>
-      <p>Published calculators: {publishedCount}</p>
-    </footer>
-  </body>
-</html>
+  <p class="registry-counts">
+    {publishedCount} published · {pendingCount} pending verification
+  </p>
+</MainLayout>

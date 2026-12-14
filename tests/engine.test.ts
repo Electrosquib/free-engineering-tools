@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { definitionById, counts } from "../src/engine/index";
 import { ohmsResistance, ohmsVoltage, ohmsCurrent } from "../src/engine/ohms";
+import { toSiBase, toSiBaseWithOffset, fromSiBase, formatResult } from "../src/engine/units";
 
 // Sanity check: the single spec (ohms-law) must produce ≥1 self-check per
 // spec (§22), and the engine functions must produce correct results.
@@ -50,8 +51,44 @@ describe("ohms law functions", () => {
     expect(ohmsVoltage(2, Infinity)).toEqual({ kind: "error", reason: "Inputs must be finite numbers." });
     expect(ohmsCurrent(12, NaN)).toEqual({ kind: "error", reason: "Inputs must be finite numbers." });
   });
+});
 
-  it("registry testCases match ohmsResistance outputs", () => {
+describe("unit conversions", () => {
+  const unit = { symbol: "V", siBase: "V", factor: 1 };
+
+  it("toSiBase multiplies by factor", () => {
+    expect(toSiBase(2, unit)).toEqual({ kind: "ok", value: 2 });
+  });
+
+  it("toSiBase errors on non-finite input", () => {
+    expect(toSiBase(NaN, unit)).toEqual({ kind: "error", reason: "Input must be a finite number." });
+  });
+
+  it("toSiBaseWithOffset subtracts offset then applies factor", () => {
+    const temp = { symbol: "°C", siBase: "K", factor: 1, offset: -273.15 };
+    expect(toSiBaseWithOffset(0, temp)).toEqual({ kind: "ok", value: 273.15 });
+    expect(toSiBaseWithOffset(100, temp)).toEqual({ kind: "ok", value: 373.15 });
+  });
+
+  it("fromSiBase applies offset then divides by factor", () => {
+    const temp = { symbol: "°C", siBase: "K", factor: 1, offset: -273.15 };
+    expect(fromSiBase(273.15, temp)).toEqual({ kind: "ok", value: 0 });
+    expect(fromSiBase(373.15, temp)).toEqual({ kind: "ok", value: 100 });
+  });
+
+  it("fromSiBase errors on zero factor", () => {
+    const zero = { symbol: "x", siBase: "x", factor: 0 };
+    expect(fromSiBase(1, zero)).toEqual({ kind: "error", reason: "Conversion factor is zero." });
+  });
+
+  it("formatResult renders ok value or error reason", () => {
+    expect(formatResult({ kind: "ok", value: 6 })).toBe("Result: 6");
+    expect(formatResult({ kind: "error", reason: "Current is zero — division by zero." })).toBe("Error: Current is zero — division by zero.");
+  });
+});
+
+describe("registry testCases", () => {
+  it("each registry testCase aligns with the engine function", () => {
     const spec = definitionById.get("ohms-law");
     if (!spec) return;
     for (const tc of spec.testCases) {

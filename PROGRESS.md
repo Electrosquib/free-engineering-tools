@@ -31,15 +31,16 @@ Persistent development plan and progress tracker. Update before each session end
 - TODO: Layout components (layout-a/layout-b), shared UI components (search hero, benefits, ad slot), ad placeholders — deferred.
 - TODO: Visual consistency verification in both themes — deferred.
 
-## Step 3 — Calculator engine (Phase 3) — TODO
-- Calculator spec schema (JSON/typed TS).
-- Unit conversions.
-- Math function registry (Math.js).
-- Validation.
-- Result formatting.
-- SVG diagrams + KaTeX notation.
-- Shareable calculations.
-- Favorites + local preferences (LocalStorage).
+## Step 3 — Calculator engine (Phase 3) — engine core DONE
+- [x] Calculator spec schema (JSON/typed TS) — DONE (`src/engine/schema.ts`).
+- [x] Unit conversions — DONE (`src/engine/units.ts`: factor + offset, temperature-aware, EngineResult-returning).
+- [x] Math function registry (Math.js) — DONE (`src/engine/math.ts`: `evaluate` + `allFinite`, mathjs compile, no eval()).
+- [x] Engine tests for units + math — DONE (27 tests pass: engine 15, math 10, theme 2).
+- TODO: Validation module.
+- TODO: Result formatting beyond `formatResult`.
+- TODO: SVG diagrams + KaTeX notation.
+- TODO: Shareable calculations.
+- TODO: Favorites + local preferences (LocalStorage).
 
 ## Step 4 — Pilot calculators (Phase 4) — TODO
 - Ohm's Law.
@@ -69,3 +70,4 @@ Persistent development plan and progress tracker. Update before each session end
 - 2026-12-09: Repo inspected (git on master, no commits). Assets confirmed (4 brand SVGs, 14 icons, 7 reference PNGs). Tokens/theme.css verified authoritative (light border #CBD5E1, dark button-text #0B1220). TO_DO.md + AGENTS.md written. PROGRESS.md written. Step 1 foundation initialization beginning.
 - 2026-12-09: Step 1 gates passed (vitest 2/2, tsc clean, astro build). Commit 6377657 (68 files). Step 1 DONE. Step 2 in progress.
 - 2026-12-10: Step 2 engine core implemented: engine schema + registry (derived counts, ohms-law spec, testCases), ohms functions (ohmsResistance/ohmsVoltage/ohmsCurrent) with guards, engine tests (9 pass), category registry (9 categories + categoryById), electrical listing page, layout/nav fixes. Gates pass (vitest 11/11, lint, build). Design implementation items (Pagefind, layout-a/layout-b, shared UI, ad placeholders) deferred to later step. Commit 63a86ab.
+- 2026-12-14: Step 3 engine core finished. Fixed 4 breakages in the in-flight WIP: (1) `units.ts` had a syntax error (`mill volt` unquoted key) that broke tsc and all tests; (2) `units.ts` API did not match the test contract — rewrote `toSiBase`/`toSiBaseWithOffset`/`fromSiBase` to take an `InputUnit` and return `EngineResult`, temperature offset handled as `value*factor - offset` in and `(si + offset)/factor` out; (3) `math.ts` was untracked dead code duplicating the conversion functions — rewrote as a real mathjs registry (`evaluate`, `allFinite`, `SAFE_FUNCTIONS`, no eval()); (4) `main.astro` linked `/styles/global.css` which was never emitted (no `public/`), and the layout had no `<slot />`, so page content was silently dropped from the build. Switched to a bundled CSS import, added `<slot />`, and wired both `index.astro` and `electrical.astro` to `MainLayout` (removing their duplicate hand-rolled `<html>`/`<main>`). Added `tests/math.test.ts` (10 tests). Gates: tsc clean, vitest 27/27, astro build 2 pages; verified layout, theme tokens and page content all present in `dist/`.

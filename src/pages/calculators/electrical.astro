@@ -1,4 +1,5 @@
 ---
+import MainLayout from "../../layouts/main.astro";
 import { categoryById } from "../../categories/index";
 import { engineRegistry } from "../../engine/index";
 
@@ -7,25 +8,16 @@ if (!category) throw new Error("Category 'electrical' missing");
 const categorySpecs = engineRegistry.specs.filter(s => s.category === category);
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{category.name} — Free Engineering Tools</title>
-  </head>
-  <body>
-    <main>
-      <h1>{category.name}</h1>
-      <p>{category.description}</p>
+<MainLayout>
+  <h1>{category.name}</h1>
+  <p>{category.description}</p>
 
-      <div class="card-grid">
-        {categorySpecs.map(spec => (
-          <a class="card" href={`/calculators/${spec.slug}/`} title={spec.title}>
-            <h3>{spec.title}</h3>
-            <p>{spec.description}</p>
-          </a>
-        ))}
-      </div>
-    </main>
-  </body>
-</html>
+  <div class="card-grid">
+    {categorySpecs.map(spec => (
+      <a class="card" href={`/calculators/${spec.slug}/`} title={spec.title}>
+        <h3>{spec.title}</h3>
+        <p>{spec.description}</p>
+      </a>
+    ))}
+  </div>
+</MainLayout>

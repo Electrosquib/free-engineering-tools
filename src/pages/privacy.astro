@@ -1,17 +1,18 @@
 ---
 import MainLayout from '../layouts/main.astro';
 ---
-<MainLayout title="Privacy & Browser Storage" description="Understand where calculations run, what is stored in your browser, and what to consider when sharing a calculation link.">
+<MainLayout title="Privacy & Browser Storage" description="Where calculations run, how advertising and consent work on this site, what stays in your browser, and what to know before sharing a calculation link.">
   <div class="container page-head"><h1>Privacy &amp; browser storage</h1></div>
   <div class="container section-tight"><div class="trust-copy">
     <section><h2>Calculator inputs and results</h2>
-      <p>Calculations run on your device. This release does not send calculator inputs or results to analytics or advertising services. When you choose to share a calculation, the link stores its input values in the <code>#calc=</code> fragment. Browsers do not send that fragment to the hosting server when requesting the page, but anyone with the full link can recover those values. The link may also be saved in browser history or wherever you paste it. Do not share links containing confidential data.</p>
+      <p>Calculations run on your device and calculator inputs and results are never sent to us, to analytics, or to advertising services. When you choose to share a calculation, the link stores its input values in the <code>#calc=</code> fragment. Browsers do not send that fragment to the hosting server when requesting the page, but anyone with the full link can recover those values. The link may also be saved in browser history or wherever you paste it. Do not share links containing confidential data.</p>
     </section>
-    <section><h2>Cookies and local storage</h2>
-      <p>The site does not set cookies for calculators or preferences. Where supported, theme and favorites use local storage in your browser rather than an online account. You can clear saved preferences and favorites by deleting this site’s data in your browser settings. Advertising and analytics are not enabled in this release.</p>
+    <section><h2>Cookies, local storage and advertising</h2>
+      <p>The site sets no cookies of its own. Where supported, theme and favorites are kept in local storage in your browser, and you can clear them by deleting this site’s data in your browser settings. This site does not run its own analytics.</p>
+      <p>Some pages show advertising served by Google AdSense. Google and its partners may use cookies and device identifiers to select, measure and personalise ads, and may process your IP address and approximate location for that purpose. Where the law requires it — for visitors in the EEA, the UK and Switzerland — a consent message asks for your choice before personalised ads are used, and you can withdraw that choice at any time by clearing this site’s cookies or through <a href="https://adssettings.google.com/" rel="noopener noreferrer">Google Ad Settings</a>. You can also manage advertising cookies through <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer">aboutads.info</a> or your browser’s cookie controls. See <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
     </section>
     <section><h2>Hosting</h2>
-      <p>The hosting provider may handle ordinary request data, such as your IP address and the requested URL, when serving pages.</p>
+      <p>Pages are served by Cloudflare Pages. Like any web host, Cloudflare may handle ordinary request data, such as your IP address, browser user agent and the requested URL, when serving pages, and processes it under its own <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">privacy policy</a>.</p>
     </section>
   </div></div>
 </MainLayout>

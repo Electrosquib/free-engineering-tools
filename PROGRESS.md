@@ -81,6 +81,12 @@ Persistent development plan and progress tracker. Update before each session end
 - Gates: tsc clean, 212 unit tests (new `content`, `tex`), 114 Playwright tests (site test now checks how/origin/math/source link), 118-page build; ads on/off verified by grep; JSON-LD still resolves; visual check of math in dark mode + 360px overflow check.
 - Remaining: production deploy, real AdSense publisher ID + unit IDs + CMP consent, Lighthouse on production, periodic review of origin facts.
 
+## Step 10 — Production deploy (Cloudflare Pages) — deployed, custom domain pending (2026-12-15)
+- Pages project `free-engineering-tools` created (account 64cb2c4a968a991ff04e58120376b18d, wrangler OAuth as electrosquib@gmail.com) and `dist/` uploaded with `npx wrangler pages deploy dist --project-name=free-engineering-tools --branch=main`.
+- Live: https://free-engineering-tools.pages.dev (deployment 483e69e0). Verified: home 200, unknown URL 404, robots.txt / sitemap.xml / llms.txt 200, security headers from `_headers`, `_astro/*` served `max-age=31536000, immutable`.
+- Custom domain `freeengineeringtools.com` (registered at Namecheap): zone creation needs Cloudflare dashboard (wrangler OAuth token has `zone: read` only — `zone.create` rejected) and the Namecheap nameserver switch needs the owner. NS change at Namecheap → Cloudflare, then attach domain to the Pages project.
+- Remaining: zone active → attach custom domain + confirm HTTPS/redirects; then AdSense publisher ID + CMP + privacy copy + ads.txt when the owner applies.
+
 ## Session log
 - 2026-12-09: Repo inspected (git on master, no commits). Assets confirmed (4 brand SVGs, 14 icons, 7 reference PNGs). Tokens/theme.css verified authoritative (light border #CBD5E1, dark button-text #0B1220). TO_DO.md + AGENTS.md written. PROGRESS.md written. Step 1 foundation initialization beginning.
 - 2026-12-09: Step 1 gates passed (vitest 2/2, tsc clean, astro build). Commit 6377657 (68 files). Step 1 DONE. Step 2 in progress.
@@ -92,3 +98,4 @@ Persistent development plan and progress tracker. Update before each session end
 - 2026-12-15: Step 8 SEO/AEO + ad inventory. Added seo helpers (`src/engine/seo.ts`), tool details helper, layout `@graph` schema, FAQ blocks, category intros, OG cards, llms.txt/llms-full.txt, robots AI allows, sitemap lastmod, AdSlot variants + loader gating + 5 placement types, `_headers`, docs/SEO.md, tests. Gates: tsc clean, 208 vitest, 113 Playwright, build 118 pages; ads on/off verified.
 - 2026-12-15: Step 9 content depth + math typesetting + side ad rails. Added 100-entry editorial content module (how/vars/origin), KaTeX MathML formula pipeline with tex map, readable converter ratio formulas, spec-level ohms reference + citation schema, side rail ad slots. Gates: tsc clean, 212 vitest, 114 Playwright, 118-page build; ads on/off grep-verified.
 - 2026-12-15: Removed the contact page and all references (no reporting email by owner decision); trust nav, sitemap, llms.txt, methodology/disclaimer copy, README and MONETIZATION updated. Gates: tsc clean, 212 vitest, 6 site Playwright tests, 117-page build, 0 broken internal links.
+- 2026-12-15: Step 10 production deploy. Created Pages project free-engineering-tools and deployed dist (153 files). Live checks passed on pages.dev. Custom domain waits on Cloudflare zone creation + Namecheap NS change (owner dashboard actions).

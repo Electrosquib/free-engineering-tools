@@ -1,0 +1,123 @@
+---
+import Icon from './Icon.astro';
+import { definitionById } from '../engine/index';
+const spec = definitionById.get('ohms-law')!;
+---
+<div class="calc-layout">
+  <section class="panel work-panel parameters" aria-labelledby="parameters-title">
+    <h2 id="parameters-title"><Icon name="mechanical" /> Parameters</h2>
+    <form id="ohms-form" class="panel-body" data-calculation>
+      <p class="field-guide" id="ohms-hint">Enter any two values. Leave the one you want to calculate blank.</p>
+      {spec.inputs.map((input, i) => (
+        <div class="field">
+          <label for={`v${i}`}>{input.label} <span>({input.unit.symbol})</span></label>
+          <input id={`v${i}`} name={`v${i}`} type="number" step="any" inputmode="decimal" aria-describedby="ohms-hint" />
+        </div>
+      ))}
+      <div class="form-actions">
+        <button class="button" id="ohms-example" type="button">Load example</button>
+        <button class="button button-ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+  <section class="panel work-panel results" aria-labelledby="results-title">
+    <h2 id="results-title"><Icon name="calculator" /> Results</h2>
+    <div class="panel-body">
+      <output id="ohms-out" class="result" for="v0 v1 v2" aria-live="polite" aria-atomic="true">
+        <span class="result-label" id="ohms-label">Solved value</span>
+        <strong class="result-value" id="ohms-value">—</strong>
+      </output>
+      <div class="result"><span class="result-label">Power (P)</span><strong class="result-value" id="ohms-power">—</strong></div>
+      <p class="field-guide" id="ohms-note">Results update as you type.</p>
+    </div>
+  </section>
+  <section class="panel work-panel circuit" aria-labelledby="circuit-title">
+    <h2 id="circuit-title"><Icon name="electronics" /> Circuit visualization</h2>
+    <div class="panel-body circuit-body">
+      <svg viewBox="0 0 320 178" role="img" aria-label="A voltage source and a resistor in a single loop">
+        <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M78 68V43h165v39l-12 6 24 10-24 10 24 10-12 6v27H78v-35M73 86h10m-5-5v10m-5 13h10" />
+          <circle cx="78" cy="92" r="24" />
+          <path class="circuit-arrow" d="M125 31h70m-7-5 7 5-7 5" />
+        </g>
+        <g fill="currentColor" text-anchor="middle">
+          <text x="160" y="20" id="circuit-i">I</text><text x="78" y="172" id="circuit-v">V</text><text x="243" y="172" id="circuit-r">R</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+</div>
+<div class="calc-notes section-tight">
+  <section class="panel work-panel">
+    <h2><Icon name="math" /> Formula & calculation</h2>
+    <div class="panel-body">
+      <div class="formula-list">{[...spec.formulas, 'P = V × I'].map(formula => <code class="formula">{formula}</code>)}</div>
+      <p id="ohms-substitution" class="substitution">Example: 12 V ÷ 100 Ω = 0.12 A.</p>
+    </div>
+  </section>
+  <section class="panel work-panel">
+    <h2>Assumptions &amp; references</h2>
+    <div class="panel-body">
+      <p>Use nonnegative magnitudes for a single ohmic resistor. The calculator assumes constant resistance and does not model heating or nonlinear loads.</p>
+      <p class="substitution"><a href="https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law">OpenStax — Ohm’s Law</a> · <a href="https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power">Electrical Energy and Power</a></p>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { ohmsVoltage, ohmsCurrent, ohmsResistance } from '../engine/ohms';
+  import { formatNumber } from '../engine/format';
+  import { validateValues } from '../engine/validate';
+
+  const byId = (id: string) => document.getElementById(id)!;
+  const form = byId('ohms-form') as HTMLFormElement;
+  const fields = [...form.querySelectorAll('input')];
+  const labels = ['Voltage', 'Current', 'Resistance'];
+  const symbols = ['V', 'I', 'R'];
+  const units = ['V', 'A', 'Ω'];
+  const equations = [[1, 2, '×'], [0, 2, '÷'], [0, 1, '÷']] as const;
+  const quantity = (n: number, unit: string) => `${formatNumber(n)} ${unit}`;
+  const specs = labels.map((label, i) => ({ label, unit: { symbol: units[i], siBase: units[i], factor: 1 } }));
+
+  function show(label: string, value: string, power = '—', state = '', values: (number | null)[] = [], formula = 'Example: 12 V ÷ 100 Ω = 0.12 A.') {
+    byId('ohms-out').dataset.state = state;
+    byId('ohms-label').textContent = label;
+    byId('ohms-value').textContent = value;
+    byId('ohms-power').textContent = power;
+    byId('ohms-substitution').textContent = formula;
+    symbols.forEach((symbol, i) => {
+      const value = values[i];
+      byId(`circuit-${symbol.toLowerCase()}`).textContent = value == null ? symbol : `${symbol} = ${quantity(value, units[i])}`;
+    });
+  }
+
+  function run() {
+    if (fields.some(field => field.validity.badInput)) return show('Invalid input', 'Enter a valid number.', '—', 'error');
+    const check = validateValues(fields.map(field => field.value), specs, fields.map(() => ({ min: 0, optional: true })));
+    if (!check.ok) return show('Invalid input', check.reason, '—', 'error');
+    const missing = check.values.reduce<number[]>((out, n, i) => n === null ? [...out, i] : out, []);
+    if (missing.length > 1) return show('Solved value', '—', '—', '', check.values);
+    if (!missing.length) return show('Leave one field blank', 'Enter only two values.', '—', 'error');
+
+    const target = missing[0];
+    const [a, b, operator] = equations[target];
+    const vals = [...check.values] as number[];
+    const result = [ohmsVoltage, ohmsCurrent, ohmsResistance][target](vals[a], vals[b]);
+    if (result.kind !== 'ok') return show('Cannot calculate', result.kind === 'error' ? result.reason : 'No result.', '—', 'error');
+    if (!Number.isFinite(result.value)) return show('Cannot calculate', 'Result is outside the numeric range.', '—', 'error');
+    vals[target] = result.value;
+    const value = quantity(result.value, units[target]);
+    const power = vals[0] * vals[1];
+    show(labels[target], value, Number.isFinite(power) ? quantity(power, 'W') : 'Out of range', 'ok', vals,
+      `${symbols[target]} = ${quantity(vals[a], units[a])} ${operator} ${quantity(vals[b], units[b])} = ${value}`);
+  }
+  form.addEventListener('input', run);
+  form.addEventListener('submit', event => { event.preventDefault(); run(); });
+  form.addEventListener('reset', () => requestAnimationFrame(run));
+  function loadExample() {
+    fields[0].value = '12'; fields[1].value = ''; fields[2].value = '100'; run();
+  }
+  byId('ohms-example').addEventListener('click', loadExample);
+  if (location.hash === '#ohms-example') loadExample();
+  else run();
+</script>

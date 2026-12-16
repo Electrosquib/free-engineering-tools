@@ -1,0 +1,91 @@
+---
+import type { CatalogTool } from '../engine/catalog/types';
+import { formatNumber } from '../engine/format';
+import Icon from './Icon.astro';
+
+const { tool } = Astro.props as { tool: CatalogTool };
+const example = (n: number, unit: string) => `${formatNumber(n)}${unit ? ` ${unit}` : ''}`;
+const defaults = tool.fields.map(f => `${f.label}: ${example(f.value, f.unit)}`).join('; ');
+---
+<div class="calc-layout catalog-layout">
+  <section class="panel work-panel" aria-labelledby="catalog-parameters">
+    <h2 id="catalog-parameters"><Icon name="mechanical" /> Parameters</h2>
+    <form id="catalog-form" class="panel-body" data-calculation data-tool={tool.slug} novalidate>
+      <p class="field-guide">Change any value to recalculate. Units with a dropdown can be changed independently.</p>
+      {tool.fields.map((field, i) => (
+        <div class="field">
+          <label for={`v${i}`}>{field.label}{!field.units && field.unit && ` (${field.unit})`}</label>
+          <div class:list={['field-input', field.units && 'with-select']}>
+            <input id={`v${i}`} name={`v${i}`} type="number" step="any" inputmode="decimal" value={field.value} data-default-unit={field.unit} required />
+            {field.units && <select name={`u${i}`} aria-label={`${field.label} unit`}>
+              {field.units.map(unit => <option value={unit.symbol} selected={unit.symbol === field.unit}>{unit.symbol}</option>)}
+            </select>}
+          </div>
+        </div>
+      ))}
+      <div class="form-actions"><button class="button button-ghost" type="reset">Reset example</button></div>
+    </form>
+  </section>
+  <section class="panel work-panel" aria-labelledby="catalog-results">
+    <h2 id="catalog-results"><Icon name="calculator" /> Results</h2>
+    <div class="panel-body" aria-live="polite">
+      {tool.outputs.map(output => <div class="result"><span class="result-label">{output.label}</span><output class="result-value" data-result data-unit={output.unit}>—</output></div>)}
+      <p class="field-guide" id="catalog-error" hidden></p>
+      <noscript><p>Enable JavaScript to calculate, or see the worked example below.</p></noscript>
+    </div>
+  </section>
+</div>
+<div class="calc-notes section-tight">
+  <section class="panel work-panel">
+    <h2><Icon name="math" /> Formulas &amp; worked example</h2>
+    <div class="panel-body">
+      <div class="formula-list">{tool.outputs.map(output => <code class="formula">{output.formula}</code>)}</div>
+      <p class="substitution">{defaults}.</p>
+      <p>{tool.outputs.map((o, i) => `${o.label}: ${example(tool.example[i], o.unit)}`).join('; ')}.</p>
+    </div>
+  </section>
+  <section class="panel work-panel">
+    <h2>Assumptions &amp; reference</h2>
+    <div class="panel-body"><p>{tool.assumptions}</p><p class="substitution"><a href={tool.reference.url}>{tool.reference.title}</a></p></div>
+  </section>
+</div>
+<script>
+  import { catalogBySlug } from '../engine/catalog';
+  import { runCatalog } from '../engine/catalog/run';
+  import { formatNumber } from '../engine/format';
+
+  const form = document.querySelector<HTMLFormElement>('#catalog-form')!;
+  const tool = catalogBySlug.get(form.dataset.tool!)!;
+  const fields = [...form.querySelectorAll('input')];
+  const units = fields.map((_, i) => form.querySelector<HTMLSelectElement>(`[name="u${i}"]`));
+  const outputs = [...document.querySelectorAll<HTMLOutputElement>('[data-result]')];
+  const error = document.querySelector<HTMLElement>('#catalog-error')!;
+  function update() {
+    const result = runCatalog(tool, fields.map((field, i) => ({ value: field.valueAsNumber, unit: units[i]?.value ?? field.dataset.defaultUnit! })));
+    error.hidden = !('error' in result);
+    error.textContent = 'error' in result ? result.error : '';
+    fields.forEach((field, i) => {
+      const invalid = 'error' in result && result.field === i;
+      field.setAttribute('aria-invalid', String(invalid));
+      if (invalid) field.setAttribute('aria-errormessage', error.id);
+      else field.removeAttribute('aria-errormessage');
+    });
+    outputs.forEach((output, i) => {
+      output.textContent = 'values' in result ? `${formatNumber(result.values[i])}${output.dataset.unit ? ` ${output.dataset.unit}` : ''}` : '—';
+      output.parentElement!.dataset.state = 'error' in result ? 'error' : 'ok';
+    });
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', event => { event.preventDefault(); update(); });
+  form.addEventListener('reset', () => requestAnimationFrame(update));
+  update();
+</script>
+<style>
+  .catalog-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .with-select { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  select { min-height: 44px; max-width: 35vw; font: inherit; padding: 0 8px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--background); color: var(--text); }
+  .formula, .result-value { overflow-wrap: anywhere; }
+  #catalog-error { color: var(--error); }
+  @media (max-width: 800px) { .catalog-layout { grid-template-columns: minmax(0, 1fr); } }
+</style>

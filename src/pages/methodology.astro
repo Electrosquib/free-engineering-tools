@@ -1,0 +1,17 @@
+---
+import MainLayout from '../layouts/main.astro';
+---
+<MainLayout title="Calculator Methodology" description="Learn how to reproduce a calculator result and what automated tests and references do—and do not—verify.">
+  <div class="container page-head"><h1>Calculator methodology</h1></div>
+  <div class="container section-tight"><div class="trust-copy">
+    <section><h2>Reproduce a result</h2>
+      <p>Start with the calculator’s formula and worked example. Convert each input to the units required by the formula, substitute the values, and round only after computing the result. Compare the displayed units as well as the numerical value.</p>
+    </section>
+    <section><h2>Understand what tests cover</h2>
+      <p>Automated tests check known numerical results, unit conversions, and how the calculator handles invalid or boundary inputs. They do not establish that an equation applies to every real-world situation. Use each tool’s references and assumptions to check whether the model fits your application.</p>
+    </section>
+    <section><h2>Report discrepancies</h2>
+      <p>If a worked example or result appears wrong, record the inputs and units, the result you saw, and the calculation or source you used to check it. See <a href="/contact/">contact and corrections</a> for what to include.</p>
+    </section>
+  </div></div>
+</MainLayout>

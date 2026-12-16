@@ -1,152 +1,59 @@
 ---
-// Dynamic category + tool routes under /calculators/:
-//   /calculators/electrical/   -> category listing (categories registry)
-//   /calculators/ohms-law/     -> tool page (engine registry)
-import MainLayout from "../../layouts/main.astro";
-import { categories } from "../../categories/index";
-import { engineRegistry } from "../../engine/index";
-import { ohmsVariants } from "../../engine/ohms";
+import MainLayout from '../../layouts/main.astro';
+import Icon from '../../components/Icon.astro';
+import OhmsWorkbench from '../../components/OhmsWorkbench.astro';
+import PilotWorkbench from '../../components/PilotWorkbench.astro';
+import WorkbenchActions from '../../components/WorkbenchActions.astro';
+import { publishedCategories, publishedTools } from '../../engine/index';
+import { pilots } from '../../engine/pilots';
+import { catalogBySlug } from '../../engine/catalog';
+import CatalogWorkbench from '../../components/CatalogWorkbench.astro';
+import AdSlot from '../../components/AdSlot.astro';
 
 export function getStaticPaths() {
-  const paths = [];
-  for (const cat of categories) {
-    paths.push({ params: { slug: cat.id }, props: { kind: "category" as const, cat } });
-  }
-  for (const spec of engineRegistry.specs) {
-    paths.push({ params: { slug: spec.slug }, props: { kind: "tool" as const, spec } });
-  }
-  return paths;
+  return [
+    ...publishedCategories.map(cat => ({ params: { slug: cat.id }, props: { kind: 'category' as const, cat } })),
+    ...publishedTools.map(spec => ({ params: { slug: spec.slug }, props: { kind: 'tool' as const, spec } })),
+  ];
 }
-
-const { kind, cat, spec } = Astro.props;
-const tools = kind === "category" ? engineRegistry.specs.filter(s => s.category.id === cat.id) : [];
+const page = Astro.props;
+const tool = page.kind === 'tool' ? page.spec : null;
+const category = page.kind === 'category' ? page.cat : page.spec.category;
+const title = tool?.title ?? category.name;
+const description = tool?.description ?? category.description;
+const pilot = tool && pilots.find(p => p.slug === tool.slug);
+const catalogTool = tool && catalogBySlug.get(tool.slug);
+const tools = publishedTools.filter(s => s.category.id === category.id);
+const related = tool ? [...tools, ...publishedTools.filter(s => s.category.id !== category.id)]
+  .filter(s => s.slug !== tool.slug).slice(0, 3) : [];
 ---
-
-<MainLayout title={kind === "category" ? cat.name : spec.title}>
-  {kind === "category" && (
-    <>
-      <h1>{cat.name}</h1>
-      <p class="lead">{cat.description}</p>
-      {tools.length === 0 ? (
-        <p class="empty">No calculators published in this category yet.</p>
-      ) : (
-        <div class="card-grid">
-          {tools.map(t => (
-            <a class="card" href={`/calculators/${t.slug}/`}>
-              <h3>{t.title}</h3>
-              <p>{t.description}</p>
-            </a>
-          ))}
-        </div>
-      )}
-    </>
-  )}
-
-  {kind === "tool" && (
-    <>
-      <nav class="crumbs">
-        <a href="/calculators/">Calculators</a> →{" "}
-        <a href={`/calculators/${spec.category.id}/`}>{spec.category.name}</a>
-      </nav>
-      <h1>{spec.title}</h1>
-      <p class="lead">{spec.description}</p>
-
-      <ohms-law-calculator
-        data={JSON.stringify({ inputs: spec.inputs, variants: ohmsVariants })}
-      ></ohms-law-calculator>
-
-      <section class="formulas">
-        <h2>Formulas</h2>
-        <ul>
-          {spec.formulas.map(f => (
-            <li>
-              <code>{f}</code>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <p class="disclaimer">
-        Results are calculated in your browser and are for reference only.
-      </p>
-    </>
-  )}
+<MainLayout title={title} description={description}>
+  <div class="container page-head">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">›</span><a href="/calculators/">Calculators</a><span aria-hidden="true">›</span>
+      {tool && <><a href={`/calculators/${category.id}/`}>{category.name}</a><span aria-hidden="true">›</span></>}
+      <span aria-current="page">{title}</span>
+    </nav>
+    {!tool && <span class="icon-chip" style={{ '--hue': category.hue }}><Icon name={category.icon} /></span>}
+    <h1>{title}</h1>
+    <p>{description}</p>
+    {tool && <WorkbenchActions slug={tool.slug} />}
+  </div>
+  <div class="container section-tight">
+    {tool && (pilot ? <PilotWorkbench spec={pilot} /> : catalogTool ? <CatalogWorkbench tool={catalogTool} /> : <OhmsWorkbench />)}
+    {tool && <AdSlot slot="tool-banner" />}
+    <section class:list={[tool && 'section-tight', 'tool-list']} aria-labelledby="category-tools">
+      <div class="section-head"><h2 id="category-tools">{tool ? 'Related calculators' : 'Calculators'}</h2></div>
+      {(tool ? related : tools).map(spec => (
+        <a class="tool-row" href={`/calculators/${spec.slug}/`}>
+          <span class="icon-chip"><Icon name="calculator" /></span>
+          <span><strong>{spec.title}</strong><small>{spec.description}</small></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </a>
+      ))}
+    </section>
+  </div>
 </MainLayout>
-
-<script>
-  import { ohmsVoltage, ohmsCurrent, ohmsResistance } from "../../engine/ohms";
-  import { validateValues } from "../../engine/validate";
-
-  // Browser-only calculator UI. Math runs here; nothing is sent anywhere.
-  class OhmsLawCalculator extends HTMLElement {
-    connectedCallback() {
-      const { inputs, variants } = JSON.parse(this.getAttribute("data")!);
-      this.innerHTML = `
-        <form class="calc" id="ohms-form">
-          ${inputs
-            .map(
-              (i: any, idx: number) => `
-            <label>${i.label}
-              <input name="v${idx}" type="number" step="any" value="${i.defaultValue ?? 0}" />
-              <span class="unit">${i.unit.symbol}</span>
-            </label>`,
-            )
-            .join("")}
-          <output id="ohms-out" role="status"></output>
-        </form>`;
-
-      const form = this.querySelector<HTMLFormElement>("#ohms-form")!;
-      const out = this.querySelector<HTMLOutputElement>("#ohms-out")!;
-
-      const run = () => {
-        const raws = inputs.map((_: any, idx: number) =>
-          (form.elements.namedItem(`v${idx}`) as HTMLInputElement).value,
-        );
-        const check = validateValues(raws, inputs, [
-          { min: 0, optional: true },
-          { min: 0, optional: true },
-          { min: 0, optional: true },
-        ]);
-        if (!check.ok) {
-          out.textContent = check.reason;
-          out.dataset.state = "error";
-          return;
-        }
-        const [vn, inn, rn] = check.values;
-
-        if (vn === null && inn === null && rn === null) {
-          out.textContent = "Fill in any two of V, I and R to solve for the third.";
-          out.dataset.state = "idle";
-          return;
-        }
-
-        // Solve for whichever quantity is blank; if all three are given, report R.
-        let res;
-        let label = "R";
-        if (vn === null) {
-          res = ohmsVoltage(inn!, rn!);
-          label = "V";
-        } else if (inn === null) {
-          res = ohmsCurrent(vn, rn!);
-          label = "I";
-        } else if (rn === null) {
-          res = ohmsResistance(vn, inn);
-        } else {
-          res = ohmsResistance(vn, inn);
-        }
-
-        out.textContent =
-          res.kind === "ok"
-            ? `${label} = ${res.value.toLocaleString(undefined, { maximumFractionDigits: 6 })}  ·  ${variants
-                .map(v => v.formula)
-                .join("  ·  ")}`
-            : res.reason;
-        out.dataset.state = res.kind;
-      };
-
-      form.addEventListener("input", run);
-      run();
-    }
-  }
-  customElements.define("ohms-law-calculator", OhmsLawCalculator);
-</script>
+<style>
+  .tool-list .tool-row + .tool-row { margin-top: 8px; }
+</style>

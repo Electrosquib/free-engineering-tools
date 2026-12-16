@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+---
+<form class="search" action="/calculators/" method="get" role="search">
+  <Icon name="search" size={22} />
+  <input id="calculator-search" type="search" name="q" placeholder="Find an engineering calculator…" aria-label="Find an engineering calculator" />
+  <button class="button" type="submit">Search</button>
+</form>

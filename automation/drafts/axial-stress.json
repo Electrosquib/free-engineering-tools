@@ -1,0 +1,43 @@
+{
+  "status": "ready",
+  "slug": "axial-stress",
+  "title": "Axial Stress Calculator",
+  "category": "materials",
+  "keywords": ["stress", "axial force", "cross-sectional area", "normal stress", "MPa"],
+  "description": "Calculate average normal stress from a concentric axial force and a member cross-sectional area.",
+  "fields": [
+    {
+      "label": "Axial force",
+      "unit": "N",
+      "value": 1000,
+      "units": [
+        { "symbol": "N", "factor": 1 },
+        { "symbol": "kN", "factor": 1000 },
+        { "symbol": "lbf", "factor": 4.4482216152605 }
+      ]
+    },
+    {
+      "label": "Cross-sectional area",
+      "unit": "m²",
+      "value": 0.0001,
+      "min": 0,
+      "exclusiveMin": true,
+      "units": [
+        { "symbol": "m²", "factor": 1 },
+        { "symbol": "mm²", "factor": 1e-6 },
+        { "symbol": "cm²", "factor": 1e-4 },
+        { "symbol": "in²", "factor": 0.00064516 }
+      ]
+    }
+  ],
+  "outputs": [
+    { "label": "Average axial stress", "unit": "MPa", "formula": "σ = F / A" },
+    { "label": "Average axial stress", "unit": "Pa", "formula": "σ = F / A" }
+  ],
+  "example": [10, 10000000],
+  "assumptions": "Assumes a prismatic member loaded concentrically, with the force distributed uniformly over the cross-section and evaluated away from stress concentrations. Positive values denote tension and negative values compression. This is average normal stress, not a strength, buckling, or code-compliance check.",
+  "reference": {
+    "title": "OpenStax — Stress, Strain, and Elastic Modulus",
+    "url": "https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus"
+  }
+}

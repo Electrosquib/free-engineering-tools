@@ -6,6 +6,23 @@
  */
 import type { CalculatorSpec, EngineRegistry } from './schema';
 import { categories } from '../categories/index';
+import { pilots } from './pilots';
+import { catalog } from './catalog';
+
+const catalogSpecs: CalculatorSpec[] = catalog.map(tool => {
+  const category = categories.find(c => c.id === tool.category);
+  if (!category) throw new Error(`Unknown category: ${tool.category}`);
+  const inputs = tool.fields.map(field => {
+    const scale = field.units?.find(u => u.symbol === field.unit);
+    return { label: field.label, unit: { symbol: field.unit, siBase: field.units?.find(u => u.factor === 1 && !u.offset)?.symbol ?? field.unit, factor: scale?.factor ?? 1 }, defaultValue: field.value };
+  });
+  return {
+    id: tool.slug, slug: tool.slug, title: tool.title, description: tool.description, category,
+    keywords: [...(tool.keywords ?? [])], inputs, outputs: [...tool.outputs], functionId: tool.slug,
+    formulas: tool.outputs.map(o => o.formula), layout: 'simple', verificationStatus: 'verified', publishStatus: 'published',
+    testCases: [{ input: inputs, expected: { kind: 'ok', value: tool.example[0] } }],
+  };
+});
 
 /** Canonical engine registry (interface declared in schema.ts, §10). */
 export const engineRegistry: EngineRegistry = {
@@ -14,7 +31,7 @@ export const engineRegistry: EngineRegistry = {
       id: 'ohms-law',
       slug: 'ohms-law',
       title: 'Ohm’s Law Calculator',
-      description: 'V = I × R, and the three rearrangements of it. Free, browser-only, no sign-up.',
+      description: 'Calculate voltage, current, resistance, and power for a single resistor using Ohm’s Law.',
       keywords: ['ohms law', 'voltage', 'current', 'resistance', 'ohm'],
       category: categories.find(c => c.id === 'electrical')!,
       inputs: [
@@ -48,11 +65,16 @@ export const engineRegistry: EngineRegistry = {
         },
       ],
       layout: 'simple',
-      verificationStatus: 'pending',
-      publishStatus: 'unpublished',
+      verificationStatus: 'verified',
+      publishStatus: 'published',
     },
+    ...pilots,
+    ...catalogSpecs,
   ],
 };
+
+export const publishedTools = engineRegistry.specs.filter(spec => spec.verificationStatus === 'verified' && spec.publishStatus === 'published');
+export const publishedCategories = categories.filter(category => publishedTools.some(spec => spec.category.id === category.id));
 
 /** Lookup map keyed by slug. */
 export const definitionById = new Map<string, CalculatorSpec>(

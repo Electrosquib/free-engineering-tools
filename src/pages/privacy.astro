@@ -1,0 +1,17 @@
+---
+import MainLayout from '../layouts/main.astro';
+---
+<MainLayout title="Privacy & Browser Storage" description="Understand where calculations run, what is stored in your browser, and what to consider when sharing a calculation link.">
+  <div class="container page-head"><h1>Privacy &amp; browser storage</h1></div>
+  <div class="container section-tight"><div class="trust-copy">
+    <section><h2>Calculator inputs and results</h2>
+      <p>Calculations run on your device. This release does not send calculator inputs or results to analytics or advertising services. When you choose to share a calculation, the link stores its input values in the <code>#calc=</code> fragment. Browsers do not send that fragment to the hosting server when requesting the page, but anyone with the full link can recover those values. The link may also be saved in browser history or wherever you paste it. Do not share links containing confidential data.</p>
+    </section>
+    <section><h2>Cookies and local storage</h2>
+      <p>The site does not set cookies for calculators or preferences. Where supported, theme and favorites use local storage in your browser rather than an online account. You can clear saved preferences and favorites by deleting this site’s data in your browser settings. Advertising and analytics are not enabled in this release.</p>
+    </section>
+    <section><h2>Hosting</h2>
+      <p>The hosting provider may handle ordinary request data, such as your IP address and the requested URL, when serving pages.</p>
+    </section>
+  </div></div>
+</MainLayout>

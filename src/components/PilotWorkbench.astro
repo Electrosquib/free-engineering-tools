@@ -1,0 +1,128 @@
+---
+import Icon from './Icon.astro';
+import type { Pilot } from '../engine/pilots';
+import { AMP_UNITS, OHM_UNITS, VOLT_UNITS } from '../engine/units';
+
+const { spec } = Astro.props as { spec: Pilot };
+const advanced = spec.layout === 'advanced';
+const scales: Record<string, Record<string, number>> = {
+  V: Object.fromEntries(Object.values(VOLT_UNITS).map(u => [u.symbol, u.factor])),
+  A: Object.fromEntries(Object.values(AMP_UNITS).map(u => [u.symbol, u.factor])),
+  'Ω': Object.fromEntries(Object.values(OHM_UNITS).map(u => [u.symbol, u.factor])),
+  Ah: { Ah: 1, mAh: 1e-3 }, F: { 'µF': 1e-6, nF: 1e-9, pF: 1e-12 },
+  Hz: { Hz: 1, kHz: 1e3, MHz: 1e6, GHz: 1e9 }, m: { m: 1, km: 1e3, ft: 0.3048, mi: 1609.344 },
+};
+---
+<div class:list={['calc-layout', advanced ? 'bench-advanced' : 'bench-simple']}>
+  <section class="panel work-panel parameters" aria-labelledby="parameters-title">
+    <h2 id="parameters-title"><Icon name="mechanical" /> Parameters</h2>
+    <form id="pilot-form" class="panel-body" data-calculation data-tool={spec.functionId} novalidate>
+      <p class="field-guide">Change a value or its unit to update the results.</p>
+      {spec.inputs.map((input, i) => (
+        <div class="field">
+          <label for={`v${i}`}>{input.label}</label>
+          <div class="unit-field">
+            <input id={`v${i}`} name={`v${i}`} type="number" step="any" inputmode="decimal" value={input.defaultValue} required />
+            <select name={`u${i}`} aria-label={`${input.label} unit`}>
+              {Object.entries(scales[input.unit.siBase]).map(([symbol, factor]) => <option value={symbol} data-factor={factor} selected={symbol === input.unit.symbol}>{symbol}</option>)}
+            </select>
+          </div>
+        </div>
+      ))}
+      <div class="form-actions"><button class="button button-ghost" type="reset">Reset example</button></div>
+    </form>
+  </section>
+  <section class="panel work-panel results" aria-labelledby="results-title">
+    <h2 id="results-title"><Icon name="calculator" /> Results</h2>
+    <div class="panel-body" aria-live="polite" aria-atomic="true">
+      {spec.outputs.map((output, i) => (
+        <div class="result"><span class="result-label">{output.label}</span><output class="result-value" data-result data-unit={spec.outputUnits[i]}>—</output></div>
+      ))}
+      <p class="field-guide" id="pilot-error" hidden></p>
+      <noscript><p>Enable JavaScript to run the calculator.</p></noscript>
+    </div>
+  </section>
+  {advanced && <section class="panel work-panel circuit" id="response-panel" aria-labelledby="response-title" hidden>
+    <h2 id="response-title"><Icon name="math" /> Frequency response</h2>
+    <div class="panel-body">
+      <svg viewBox="0 0 320 180" role="img" aria-labelledby="response-label">
+        <title id="response-label">RC magnitude response versus frequency relative to cutoff on a logarithmic scale</title>
+        <path d="M58 20V132H298 M58 20H298 M58 76H298 M178 20V132" fill="none" stroke="currentColor" stroke-opacity=".35" />
+        <path id="response-curve" fill="none" stroke="var(--primary)" stroke-width="3" />
+        <g fill="currentColor" font-size="11">
+          <text x="5" y="24">0 dB</text><text x="5" y="80">−20 dB</text><text x="5" y="136">−40 dB</text>
+          <text x="58" y="151" text-anchor="middle">0.01×</text><text x="178" y="151" text-anchor="middle">1×</text><text x="298" y="151" text-anchor="middle">100×</text>
+          <text x="178" y="172" text-anchor="middle">Frequency / cutoff frequency</text>
+        </g>
+        <circle id="response-point" r="4" fill="var(--primary)" hidden />
+      </svg>
+      <p class="field-guide">The curve is normalized to cutoff. The dot marks the entered signal frequency when it’s within the plotted range.</p>
+    </div>
+  </section>}
+</div>
+<div class="calc-notes section-tight">
+  <section class="panel work-panel">
+    <h2><Icon name="math" /> Formula &amp; worked example</h2>
+    <div class="panel-body">
+      <div class="formula-list">{spec.formulas.map(formula => <code class="formula">{formula}</code>)}</div>
+      <p class="substitution">{spec.example}</p>
+    </div>
+  </section>
+  <section class="panel work-panel">
+    <h2>Assumptions &amp; reference</h2>
+    <div class="panel-body"><p>{spec.assumptions}</p><p class="substitution"><a href={spec.reference.url}>{spec.reference.title}</a></p></div>
+  </section>
+</div>
+
+<script>
+  import { calculatePilot, type PilotId } from '../engine/pilot-math';
+  import { formatNumber } from '../engine/format';
+
+  const form = document.querySelector<HTMLFormElement>('#pilot-form')!;
+  const fields = [...form.querySelectorAll('input')];
+  const units = [...form.querySelectorAll('select')];
+  const outputs = [...document.querySelectorAll<HTMLOutputElement>('[data-result]')];
+  const error = document.querySelector<HTMLElement>('#pilot-error')!;
+  const chart = document.querySelector<HTMLElement>('#response-panel');
+  const dot = document.querySelector<SVGCircleElement>('#response-point');
+  const x = (decades: number) => 178 + 60 * decades;
+  const y = (gain: number) => 20 - 2.8 * gain;
+  document.querySelector('#response-curve')?.setAttribute('d', Array.from({ length: 81 }, (_, i) => {
+    const decade = (i - 40) / 20;
+    const gain = -10 * Math.log10(1 + 10 ** (2 * decade));
+    return `${i === 0 ? 'M' : 'L'}${x(decade)} ${y(gain).toFixed(2)}`;
+  }).join(' '));
+
+  function update() {
+    const values = fields.map((field, i) => field.valueAsNumber * Number(units[i].selectedOptions[0].dataset.factor));
+    const result = calculatePilot(form.dataset.tool as PilotId, values);
+    error.hidden = !('error' in result);
+    error.textContent = 'error' in result ? result.error : '';
+    for (const [i, output] of outputs.entries()) {
+      output.textContent = 'values' in result ? `${formatNumber(result.values[i])} ${output.dataset.unit}` : '—';
+      output.parentElement!.dataset.state = 'error' in result ? 'error' : 'ok';
+    }
+    if (!chart || !dot) return;
+    chart.hidden = !('values' in result);
+    const ratio = 'values' in result ? values[2] / result.values[0] : 0;
+    dot.toggleAttribute('hidden', !(ratio >= 0.01 && ratio <= 100));
+    if ('values' in result && ratio >= 0.01 && ratio <= 100) {
+      dot.setAttribute('cx', String(x(Math.log10(ratio))));
+      dot.setAttribute('cy', String(y(result.values[1])));
+    }
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', event => { event.preventDefault(); update(); });
+  form.addEventListener('reset', () => requestAnimationFrame(update));
+  update();
+</script>
+
+<style>
+  .bench-simple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .unit-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .unit-field select { min-height: 44px; font: inherit; padding: 0 8px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--background); color: var(--text); }
+  #pilot-error { color: var(--error); }
+  .formula { overflow-wrap: anywhere; }
+  @media (max-width: 800px) { .bench-simple { grid-template-columns: minmax(0, 1fr); } }
+</style>

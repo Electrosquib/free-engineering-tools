@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { publishedCategories, publishedTools } from '../engine/index';
+const names: Record<string, string> = { electrical: 'Electrical', rf: 'RF & Wireless', energy: 'Energy' };
+---
+<div class="discipline-grid">
+  {publishedCategories.map(cat => {
+    const count = publishedTools.filter(s => s.category.id === cat.id).length;
+    return (
+      <a class="tool-row" href={`/calculators/${cat.id}/`}>
+        <span class="icon-chip" style={{ '--hue': cat.hue }}><Icon name={cat.icon} size={24} /></span>
+        <span><strong>{names[cat.id] ?? cat.name}</strong><small>{count} calculator{count === 1 ? '' : 's'}</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    );
+  })}
+</div>

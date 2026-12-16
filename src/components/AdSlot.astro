@@ -1,0 +1,16 @@
+---
+// Reserved advertising slot. Ads stay off unless PUBLIC_ADSENSE_CLIENT is set at
+// build time (see docs/MONETIZATION.md); the empty slot keeps its 80px height so
+// enabling ads never shifts layout.
+interface Props { slot: string; label?: string }
+const { slot, label = 'Reserved advertising space' } = Astro.props;
+const client = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.PUBLIC_ADSENSE_CLIENT;
+---
+<div class="ad-slot" data-ad-slot={slot} aria-label={client ? 'Advertisement' : undefined} aria-hidden={client ? undefined : 'true'}>
+  {client ? (
+    <>
+      <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </>
+  ) : <span>{label}</span>}
+</div>

@@ -1,25 +1,73 @@
 ---
-import MainLayout from "../../layouts/main.astro";
-import { categories } from "../../categories/index";
-import { engineRegistry, counts } from "../../engine/index";
+import MainLayout from '../../layouts/main.astro';
+import Icon from '../../components/Icon.astro';
+import ToolSearch from '../../components/ToolSearch.astro';
+import { publishedCategories, publishedTools } from '../../engine/index';
 ---
-
-<MainLayout title="All Calculators">
-  <h1>All Calculators</h1>
-  <p class="lead">
-    {counts.published()} published · {counts.pending()} pending verification.
-  </p>
-
-  <div class="card-grid">
-    {categories.map(cat => {
-      const n = engineRegistry.specs.filter(s => s.category.id === cat.id).length;
-      return (
-        <a class="card" href={`/calculators/${cat.id}/`}>
-          <h3>{cat.name}</h3>
-          <p>{cat.description}</p>
-          <span class="count">{n} calculator{n === 1 ? "" : "s"}</span>
-        </a>
-      );
-    })}
+<MainLayout title="All Calculators" description="Search engineering calculators and unit converters by name, formula, or discipline.">
+  <div class="container directory">
+    <aside class="directory-side panel">
+      <nav aria-label="Browse disciplines">
+        <h2>Disciplines</h2>
+        {publishedCategories.map(cat => <a href={`/calculators/${cat.id}/`}><Icon name={cat.icon} size={18} /> {cat.name}</a>)}
+      </nav>
+    </aside>
+    <div class="directory-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>Calculators</span></nav>
+      <h1>Calculator <em>directory</em></h1>
+      <p>Find a calculator by name, formula, or discipline.</p>
+      <ToolSearch />
+      <section class="directory-results" aria-labelledby="results-heading">
+        <div class="section-head">
+          <h2 id="results-heading">Calculators</h2><p id="search-count" role="status"></p>
+          <button class="button button-ghost" id="show-favorites" aria-pressed="false" type="button" hidden>Favorites only</button>
+        </div>
+        {publishedTools.map(spec => (
+          <a class="tool-row" href={`/calculators/${spec.slug}/`} data-slug={spec.slug} data-search={[spec.title, spec.description, spec.category.name, ...spec.keywords, ...spec.formulas].join(' ')}>
+            <span class="icon-chip"><Icon name="calculator" /></span>
+            <span><strong>{spec.title}</strong><small>{spec.category.name}</small></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </a>
+        ))}
+        <div id="search-empty" class="panel" hidden>No matching calculators. Edit your search or turn off the favorites filter.</div>
+      </section>
+    </div>
   </div>
 </MainLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#calculator-search')!;
+  const favorites = document.querySelector<HTMLButtonElement>('#show-favorites')!;
+  const links = [...document.querySelectorAll<HTMLElement>('[data-search]')];
+  const empty = document.querySelector<HTMLElement>('#search-empty')!;
+  const count = document.querySelector('#search-count')!;
+  const normalize = (text: string) => text.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const index = links.map(link => normalize(link.dataset.search!));
+  let savedOnly = false;
+  let saved = new Set<string>();
+  try {
+    saved = new Set(links.filter(link => localStorage.getItem(`fet-favorite:${link.dataset.slug}`) === '1').map(link => link.dataset.slug!));
+    favorites.hidden = false;
+  } catch {}
+  input.value = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+  function update() {
+    const words = normalize(input.value).split(/\s+/).filter(Boolean);
+    let visible = 0;
+    links.forEach((link, i) => {
+      link.hidden = (savedOnly && !saved.has(link.dataset.slug!)) || !words.every(word => index[i].includes(word));
+      if (!link.hidden) visible++;
+    });
+    empty.hidden = visible !== 0;
+    count.textContent = `${visible} ${visible === 1 ? 'match' : 'matches'}`;
+  }
+  input.addEventListener('input', update);
+  favorites.onclick = () => {
+    savedOnly = !savedOnly;
+    favorites.setAttribute('aria-pressed', String(savedOnly));
+    update();
+  };
+  update();
+</script>
+<style>
+  #show-favorites[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); }
+</style>

@@ -1,36 +1,55 @@
 ---
 import MainLayout from '../layouts/main.astro';
-import { engineRegistry } from '../engine/index';
-import { categories } from '../categories/index';
+import Icon from '../components/Icon.astro';
+import ToolSearch from '../components/ToolSearch.astro';
+import DisciplineGrid from '../components/DisciplineGrid.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { publishedTools } from '../engine/index';
 
-const publishedCount = engineRegistry.specs.filter(s => s.publishStatus === 'published').length;
-const pendingCount = engineRegistry.specs.filter(s => s.verificationStatus === 'pending').length;
+const featured = publishedTools.slice(0, 3);
 ---
-
 <MainLayout>
   <section class="hero">
-    <h1>Engineering made simpler.</h1>
-    <p>Free, browser-only calculators for electrical and mechanical engineering — no sign-up, instant results.</p>
-    <a class="button" href="/calculators/electrical">Explore the electrical calculators</a>
+    <div class="container hero-inner">
+      <div>
+        <h1>Engineering made <em>simpler.</em></h1>
+        <p class="hero-lede">Free calculators and technical tools for engineers, students, and makers.</p>
+        <ToolSearch />
+        <ul class="benefits" aria-label="Site benefits">
+          <li><span aria-hidden="true">✓</span> Free to use</li>
+          <li><span aria-hidden="true">✓</span> No sign-up</li>
+          <li><span aria-hidden="true">✓</span> Instant results</li>
+        </ul>
+      </div>
+      <img class="hero-art" src="/assets/brand/hero-blueprint.svg" width="480" height="240" alt="" />
+    </div>
   </section>
 
-  <section class="benefits">
-    <ul>
-      <li>Free to use</li>
-      <li>No sign-up</li>
-      <li>Instant results</li>
-    </ul>
+  <div class="container"><AdSlot slot="home-banner" /></div>
+
+  <section class="container section-tight" id="disciplines">
+    <div class="section-head"><h2>Browse by discipline</h2><a href="/calculators/">View tool directory →</a></div>
+    <DisciplineGrid />
   </section>
 
-  <div class="card-grid">
-    {categories.map(cat => <a class="card" href={`/calculators/${cat.id}/`} title={cat.name}>{cat.name}</a>)}
+  <div class="container home-links section-tight">
+    <section>
+      <div class="section-head"><h2>Featured calculators</h2></div>
+      {featured.map(spec => (
+        <a class="tool-row" href={`/calculators/${spec.slug}/`}>
+          <span class="icon-chip"><Icon name="calculator" /></span>
+          <span><strong>{spec.title}</strong><small>{spec.description}</small></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </a>
+      ))}
+    </section>
+    <section class="quick-access">
+      <h2>Quick access</h2>
+      <a class="tool-row" href="/calculators/ohms-law/#ohms-example">
+        <span class="icon-chip"><Icon name="electrical" /></span>
+        <span><strong>Try a worked example</strong><small class="formula-inline">12 V ÷ 100 Ω = 0.12 A</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </section>
   </div>
-
-  <div class="ad-slot">
-    <p>Reserved banner ad slot</p>
-  </div>
-
-  <p class="registry-counts">
-    {publishedCount} published · {pendingCount} pending verification
-  </p>
 </MainLayout>

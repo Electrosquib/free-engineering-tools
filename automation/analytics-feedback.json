@@ -1,0 +1,5 @@
+{
+  "note": "Optional traffic feedback. Fill pages with { \"<tool-slug>\": <page views> } from your host's privacy-respecting analytics export (aggregate page views only — never calculator inputs or query strings). Leave pages empty while analytics is disabled; discover then ranks by editorial priority and category coverage alone.",
+  "windowDays": 0,
+  "pages": {}
+}

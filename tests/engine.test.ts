@@ -8,10 +8,12 @@ import { toSiBase, toSiBaseWithOffset, fromSiBase, formatResult } from "../src/e
 
 describe("engine registry", () => {
   it("counts derive from the registry, not hardcoded (§20)", () => {
-    // Only one spec, pending + unpublished.
-    expect(counts.published()).toBe(0);
-    expect(counts.verified()).toBe(0);
-    expect(counts.pending()).toBe(1);
+    const tools = [...definitionById.values()];
+    expect(tools.map(t => t.slug)).toEqual(expect.arrayContaining(['ohms-law', 'voltage-divider', 'rc-low-pass-filter', 'battery-runtime', 'free-space-path-loss']));
+    expect(new Set(tools.map(t => t.slug)).size).toBe(tools.length);
+    expect(counts.published()).toBe(tools.length);
+    expect(counts.verified()).toBe(tools.length);
+    expect(counts.pending()).toBe(0);
   });
 
   it("definitionById resolves the ohms-law spec by slug", () => {

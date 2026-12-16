@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:browser": "playwright test",
+    "automation": "node automation/pipeline.mjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

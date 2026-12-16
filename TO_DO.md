@@ -11,14 +11,14 @@ Seven execution steps mapped from PROJECT_SPEC.md §22 (9 phases). Each step is 
 - Implement responsive layouts (no horizontal scroll, 8px rhythm, 44px targets, 12px cards).
 - Configure testing (Vitest) and build tooling.
 
-## Step 2 — Engine registry + schema-conformant pages (Phase 2) — engine core DONE, design implementation deferred
+## Step 2 — Engine registry + schema-conformant pages (Phase 2) — local release implemented
 - Engine schema (typed TS: CalculatorSpec, CalculatorInput, EngineResult, LayoutKind) + calculator registry with derived counts — DONE.
 - Ohm's law engine functions (ohmsResistance/ohmsVoltage/ohmsCurrent) with zero-division + non-finite guards — DONE.
 - Engine unit tests (tests/engine.test.ts) — DONE.
 - Category registry (9 categories + categoryById lookup) + electrical listing page (src/pages/calculators/electrical.astro) — DONE.
-- Approved homepage design (search hero, benefits, reserved ad slot) — TODO (Pagefind not installed; /search links removed).
-- Layout components (layout-a/layout-b), shared UI components, ad placeholders — TODO (deferred).
-- Visual consistency verification in both themes (mockups are visual reference only — never publish mock counts) — TODO (deferred).
+- Homepage search hero, benefits, reserved ad slot, and discipline cards — implemented. The directory filters the current registry in the browser; Pagefind remains deferred.
+- Simple workbench implemented for the Ohm’s Law preview. Reusable advanced layout remains deferred.
+- Local design QA completed in Chromium at desktop, tablet, and mobile widths in both themes. Production verification and deployment remain pending.
 
 ## Step 3 — Calculator engine (Phase 3)
 - Implement calculator specification schema (JSON/typed TS).
@@ -30,29 +30,28 @@ Seven execution steps mapped from PROJECT_SPEC.md §22 (9 phases). Each step is 
 - Implement shareable calculations.
 - Implement favorites and local preferences (LocalStorage).
 
-## Step 4 — Pilot calculators (Phase 4)
-Implement and thoroughly verify:
+## Step 4 — Pilot calculators (Phase 4) — implemented and tested locally
+Five published registry entries in the local build:
 1. Ohm's Law
 2. Voltage Divider
 3. RC Low-Pass Filter
 4. Battery Runtime
 5. Free-Space Path Loss
 
-Use these to validate architecture before scaling.
+Formula references, assumptions, and examples are included. Future calculators must meet the same reference and testing gates.
 
-## Step 5 — Catalog expansion (Phase 5)
-- Expand toward the initial ~100-calculator catalog (target, not published count).
-- Generate calculators in manageable batches; run all relevant tests after each batch.
-- Resolve architectural weaknesses centrally, not per-page.
+## Step 5 — Catalog expansion (Phase 5) — complete locally
+- The registry contains 100 calculators, including the five pilots. Redundant concepts share pages; additional math, civil, and materials tools fill out the catalog. Radar range, radar resolution, and FMCW beat frequency are excluded.
+- Before adding safety-critical tools, get independent technical review; do not publish code-compliance or installation sizing estimates as verified designs.
 
 ## Step 6 — SEO & monetization + QA (Phases 6 + 7)
-- Metadata, sitemaps, canonical URLs, structured data.
-- Advertising configuration + consent handling (ads must not obstruct inputs or cause layout shifts).
-- Complete legal and trust pages (no fabricated addresses/credentials).
-- QA: math tests, browser tests (Playwright), light/dark themes, mobile layouts, keyboard accessibility, broken links, duplicate metadata, console errors, build output, Lighthouse, screenshot comparison vs approved mockups.
+- Local SEO metadata, robots/sitemap, trust pages, and Playwright regression suite implemented.
+- Before going public, establish a corrections channel, review operator/host disclosures, and measure production Lighthouse.
+- Advertising and analytics remain off pending publisher configuration and consent decisions.
 
-## Step 7 — Expansion automation & production readiness (Phases 8 + 9)
-- Local opportunity discovery, generation, validation, analytics feedback pipeline (never in production site).
-- Document batch generation/validation process.
-- Static deployment config (Cloudflare Pages), CI workflows, deployment/domain/ad setup docs.
-- Do not claim public deployment until it is actually completed and verified.
+## Step 7 — Expansion automation & production readiness (Phases 8 + 9) — automation DONE locally, production pending
+- `automation/pipeline.mjs` implements discover → generate → validate against `automation/seeds.json` and optional `automation/analytics-feedback.json`; `docs/AUTOMATION.md` documents the batch process and independence rule for expected values.
+- First validated draft queued: `automation/drafts/axial-stress.json` (ready, not yet implemented in `src/engine/catalog/materials.ts`).
+- `docs/MONETIZATION.md` documents ad configuration (`PUBLIC_ADSENSE_CLIENT` build env gates `AdSlot.astro`; slots reserved on homepage + calculator pages, disabled by default) and consent/analytics prerequisites.
+- CI verifies and archives the built site. README documents Cloudflare Pages Direct Upload. No deployment, domain changes, or hosted CI run performed.
+- Do not claim public deployment until actually completed and verified.

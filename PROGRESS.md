@@ -19,7 +19,7 @@ Persistent development plan and progress tracker. Update before each session end
 - [x] Configure Vitest for math unit tests — DONE (2/2 tests pass).
 - [x] Commit initial scaffolding — DONE (commit 6377657, 68 files).
 
-## Step 2 — Engine registry + schema-conformant pages (Phase 2) — engine core DONE, design implementation deferred
+## Step 2 — Engine registry + schema-conformant pages (Phase 2) — local release implemented
 - [x] Engine schema (CalculatorSpec, CalculatorInput, EngineResult, LayoutKind) — DONE.
 - [x] Calculator registry with derived counts (published/verified/pending), no hardcoded counts (§20) — DONE.
 - [x] Ohm's law engine functions (ohmsResistance, ohmsVoltage, ohmsCurrent) with zero-division + non-finite guards — DONE.
@@ -27,9 +27,8 @@ Persistent development plan and progress tracker. Update before each session end
 - [x] Category registry (9 categories + categoryById lookup) — DONE.
 - [x] Electrical listing page (src/pages/calculators/electrical.astro) — DONE.
 - [x] Layout/nav fixes (main.astro stylesheet link + nav links) — DONE.
-- TODO: Approved homepage design (search hero, benefits, reserved ad slot) — Pagefind not installed; /search links removed.
-- TODO: Layout components (layout-a/layout-b), shared UI components (search hero, benefits, ad slot), ad placeholders — deferred.
-- TODO: Visual consistency verification in both themes — deferred.
+- Implemented mockup-based homepage, searchable static calculator directory, shared brand navigation and theme switching, and an Ohm’s Law preview with a live circuit and results. Pagefind and the advanced layout remain deferred.
+- Verified all 12 routes in Chromium at 320, 768, and 1440 px in both themes; checked internal links, key text/control contrast, directory search, theme persistence, and the Ohm’s Law flows. Typecheck, all 40 unit tests, and static build passed. Local only; no deploy.
 
 ## Step 3 — Calculator engine (Phase 3) — engine core DONE
 - [x] Calculator spec schema (JSON/typed TS) — DONE (`src/engine/schema.ts`).
@@ -37,33 +36,30 @@ Persistent development plan and progress tracker. Update before each session end
 - [x] Math function registry (Math.js) — DONE (`src/engine/math.ts`: `evaluate` + `allFinite`, mathjs compile, no eval()).
 - [x] Engine tests for units + math — DONE (27 tests pass: engine 15, math 10, theme 2).
 - [x] Validation module — DONE (`src/engine/validate.ts`: `validateInput`/`validateValues`, min/max/required rules, first-error reporting; 12 tests).
-- TODO: Result formatting beyond `formatResult`.
-- TODO: SVG diagrams + KaTeX notation.
-- TODO: Shareable calculations.
-- TODO: Favorites + local preferences (LocalStorage).
+- Implemented shared numeric formatting, unit selectors on four calculators, SVG circuit and RC response plot, URL-fragment sharing, and browser-local favorites. KaTeX typesetting and optional history remain deferred.
 
-## Step 4 — Pilot calculators (Phase 4) — TODO
+## Step 4 — Pilot calculators (Phase 4) — implemented and tested locally
 - Ohm's Law.
 - Voltage Divider.
 - RC Low-Pass Filter.
 - Battery Runtime.
 - Free-Space Path Loss.
 
-## Step 5 — Catalog expansion (Phase 5) — TODO
-- Expand toward ~100 validated calculators (target, not published count).
-- Batch generation + tests after each batch.
-- Central architectural fixes.
+## Step 5 — Catalog expansion (Phase 5) — local catalog complete
+- Expanded from 5 to 100 tools across all nine disciplines. The catalog registry generates tool pages, category links, directory entries, counts, and sitemap links.
+- New calculators share validation, unit normalization, print, share links, and favorites. Each has formulas, assumptions, a worked example, and a reference.
+- Consolidated overlapping formulas where appropriate. Radar range, radar resolution, and FMCW beat frequency were not included. No safety-critical installation, load-rating, or compliance approval is implied.
 
-## Step 6 — SEO & monetization + QA (Phases 6 + 7) — TODO
-- Metadata, sitemaps, canonical URLs, structured data.
-- Ad config + consent (no input obstruction, no layout shifts).
-- Legal/trust pages (no fabricated identities).
-- QA: math tests, Playwright browser tests, light/dark themes, mobile layouts, keyboard accessibility, broken links, duplicate metadata, console errors, build output, Lighthouse, screenshot comparison vs approved mockups.
+## Step 6 — SEO & monetization + QA (Phases 6 + 7) — local release gates passed
+- Implemented canonical URLs, page descriptions, robots.txt, sitemap, breadcrumbs/structured data, trust pages, and a custom 404.
+- Verified 50 unit tests, 16 Playwright tests, TypeScript, and static output.
+- Before launch: establish a real corrections channel, review the trust copy with the actual operator and host, and run production Lighthouse. Ads and analytics are disabled; publisher setup and consent remain pending.
 
-## Step 7 — Expansion automation & production readiness (Phases 8 + 9) — TODO
-- Local opportunity discovery/generation/validation/analytics feedback pipeline (not in production site).
-- Document batch generation/validation process.
-- Static deployment config (Cloudflare Pages), CI workflows, deployment/domain/ad setup docs.
+## Step 7 — Expansion automation & production readiness (Phases 8 + 9) — automation and docs done locally; deployment pending
+- `automation/pipeline.mjs` (discover/generate/validate/status) with `automation/seeds.json` and optional `automation/analytics-feedback.json`; documented in `docs/AUTOMATION.md`. Never imported by the site.
+- First validated draft: `automation/drafts/axial-stress.json` (status ready) — implementation into the catalog still open.
+- `docs/MONETIZATION.md` covers ad env gating (`AdSlot.astro`, `PUBLIC_ADSENSE_CLIENT`), consent rules, and analytics privacy limits. Ads/analytics remain off.
+- CI verifies and archives the built site. README documents Cloudflare Pages Direct Upload. No deployment, domain changes, or hosted CI run performed.
 - Do not claim public deployment until actually completed and verified.
 
 ## Session log
@@ -72,3 +68,5 @@ Persistent development plan and progress tracker. Update before each session end
 - 2026-12-10: Step 2 engine core implemented: engine schema + registry (derived counts, ohms-law spec, testCases), ohms functions (ohmsResistance/ohmsVoltage/ohmsCurrent) with guards, engine tests (9 pass), category registry (9 categories + categoryById), electrical listing page, layout/nav fixes. Gates pass (vitest 11/11, lint, build). Design implementation items (Pagefind, layout-a/layout-b, shared UI, ad placeholders) deferred to later step. Commit 63a86ab.
 - 2026-12-14: Step 3 engine core finished. Fixed 4 breakages in the in-flight WIP: (1) `units.ts` had a syntax error (`mill volt` unquoted key) that broke tsc and all tests; (2) `units.ts` API did not match the test contract — rewrote `toSiBase`/`toSiBaseWithOffset`/`fromSiBase` to take an `InputUnit` and return `EngineResult`, temperature offset handled as `value*factor - offset` in and `(si + offset)/factor` out; (3) `math.ts` was untracked dead code duplicating the conversion functions — rewrote as a real mathjs registry (`evaluate`, `allFinite`, `SAFE_FUNCTIONS`, no eval()); (4) `main.astro` linked `/styles/global.css` which was never emitted (no `public/`), and the layout had no `<slot />`, so page content was silently dropped from the build. Switched to a bundled CSS import, added `<slot />`, and wired both `index.astro` and `electrical.astro` to `MainLayout` (removing their duplicate hand-rolled `<html>`/`<main>`). Added `tests/math.test.ts` (10 tests). Gates: tsc clean, vitest 27/27, astro build 2 pages; verified layout, theme tokens and page content all present in `dist/`.
 - 2026-12-14: Step 3 validation module added: `src/engine/validate.ts` with per-input min/max/required rules and `validateValues` returning either all values or the first error reason. Wired into nothing yet — Step 4 calculators consume it. Gates: tsc clean, vitest 39/39 (engine 15, math 10, validate 12, theme 2).
+- 2026-12-15: Built and validated the five-calculator local release; added live directory search, RC plot, share links, favorites, release metadata/trust pages, and regression coverage. Catalog expansion, hosting, and monetization remain open.
+- 2026-12-15: Phase 8/9 local work. Added `automation/pipeline.mjs` (discover/generate/validate/status, reads seeds + optional analytics feedback, scrapes published slugs from src) with `automation/seeds.json`, `automation/analytics-feedback.json`, and one validated draft (`automation/drafts/axial-stress.json`). Added `AdSlot.astro` (AdSense unit only when `PUBLIC_ADSENSE_CLIENT` is set; otherwise reserved 80px placeholder) on homepage + calculator pages, `docs/AUTOMATION.md`, `docs/MONETIZATION.md`. Gates: tsc clean, 204 unit tests, 118-page build, 112 Playwright tests, pipeline validate exit 0 (and exit 1 on a deliberately empty fixture). Remaining: implement axial-stress and further batches, publisher config + consent, hosting account/domain, public deploy.

@@ -1,51 +1,128 @@
 ---
-// Shared layout: header + footer + global styles applied before paint.
-// Theme toggle: system theme + persistent manual override via LocalStorage.
-// global.css imports assets/design/theme.css; Vite bundles it into dist.
-// The toggle script below runs before paint to set the initial theme.
-import "../styles/global.css";
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { publishedCategories, publishedTools } from '../engine/index';
 
-const { title } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const home = path === '/';
+const directory = path === '/calculators/';
+const siteName = 'Free Engineering Tools';
+const pageTitle = title ? `${title} — ${siteName}` : `${siteName} — Engineering made simpler`;
+const pageDescription = description ?? (directory
+  ? 'Find free engineering calculators by name, formula, or discipline in the calculator directory.'
+  : 'Free, browser-only engineering calculators for students, engineers, and makers. No sign-up, instant results.');
+const site = Astro.site;
+const canonical = !noindex && site ? new URL(path, site).href : undefined;
+const electrical = publishedCategories.some(category => category.id === 'electrical');
+const tool = publishedTools.find(spec => path === `/calculators/${spec.slug}/`);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Calculators', path: '/calculators/' },
+  ...(tool ? [{ name: tool.category.name, path: `/calculators/${tool.category.id}/` }] : []),
+  ...(title && !directory ? [{ name: title, path }] : []),
+];
+const structuredData = !canonical || !site ? undefined : home ? {
+  '@context': 'https://schema.org', '@type': 'WebSite', name: siteName, url: canonical,
+} : path.startsWith('/calculators/') ? {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, index) => ({
+    '@type': 'ListItem', position: index + 1, name: crumb.name, item: new URL(crumb.path, site).href,
+  })),
+} : undefined;
+const trustLinks = [
+  ['/about/', 'About'], ['/methodology/', 'Methodology'], ['/contact/', 'Contact & corrections'],
+  ['/privacy/', 'Privacy & storage'], ['/terms/', 'Terms'], ['/disclaimer/', 'Engineering disclaimer'],
+];
+const year = new Date().getFullYear();
 ---
-
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDescription} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <link rel="icon" href="/assets/brand/favicon.svg" />
-    <title>{title ? `${title} — Free Engineering Tools` : "Free Engineering Tools — Engineering made simpler"}</title>
+    <title>{pageTitle}</title>
+    <script is:inline>
+      window.fetTheme = (() => {
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        let saved;
+        try { saved = localStorage.getItem('fet-theme'); } catch {}
+        let manual = saved === 'dark' || saved === 'light' ? saved : null;
+        const apply = () => {
+          const dark = (manual ?? (system.matches ? 'dark' : 'light')) === 'dark';
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.getElementById('theme-toggle')?.setAttribute('aria-pressed', String(dark));
+        };
+        system.addEventListener('change', apply);
+        apply();
+        return {
+          apply,
+          toggle() {
+            manual = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem('fet-theme', manual); } catch {}
+            apply();
+          },
+        };
+      })();
+    </script>
   </head>
   <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <header class="site-header">
-      <a href="/" class="site-logo-link"><img src="/assets/brand/logo-light.svg" alt="Free Engineering Tools" class="site-logo" /></a>
-      <nav>
-        <a href="/">Home</a>
-        <a href="/calculators/">Calculators</a>
-        <a href="/calculators/electrical/">Electrical</a>
-      </nav>
-      <button id="theme-toggle" class="button" aria-label="Toggle theme">
-        <img src="/assets/icons/sun.svg" alt="" width="20" height="20" />
-        <img src="/assets/icons/moon.svg" alt="" width="20" height="20" />
-      </button>
+      <div class="container header-inner">
+        <a href="/" class="logo"><img src="/assets/brand/favicon.svg" alt="" width="42" height="42" />Free Engineering Tools</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/calculators/" aria-current={directory ? 'page' : undefined}>Calculators</a>
+          <a href="/#disciplines">Disciplines</a>
+          {electrical && <a href="/calculators/electrical/">Electrical</a>}
+        </nav>
+        <div class="header-actions">
+          <a href={home || directory ? '#calculator-search' : '/calculators/#calculator-search'} class="icon-button" aria-label="Search calculators" title="Search calculators"><Icon name="search" /></a>
+          <button id="theme-toggle" class="icon-button" type="button" aria-label="Dark mode" title="Toggle dark mode" aria-pressed="false">
+            <Icon name="moon" class="icon-moon" /><Icon name="sun" class="icon-sun" />
+          </button>
+        </div>
+      </div>
     </header>
-    <main>
-      <slot />
-    </main>
+
+    <main id="main-content" tabindex="-1"><slot /></main>
+
     <footer class="site-footer">
-      <p>© Free Engineering Tools — freeengineeringtools.com</p>
-      <p>Results are for reference only; verify safety-critical designs with a qualified professional.</p>
+      <div class="container">
+        <div class="footer-inner">
+          <div>
+            <a href="/" class="logo"><img src="/assets/brand/favicon.svg" alt="" width="36" height="36" />Free Engineering Tools</a>
+            <p>Free engineering calculators that run in your browser.</p>
+          </div>
+          <nav class="footer-nav" aria-label="Footer">
+            <a href="/calculators/">All calculators</a>
+            <a href="/#disciplines">Browse disciplines</a>
+            {trustLinks.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+          </nav>
+        </div>
+        <div class="footer-bottom"><span>&copy; {year} Free Engineering Tools</span><span>Verify results before using them in safety-critical designs.</span></div>
+      </div>
     </footer>
-    <script>
-      // Theme persistence: system theme, manual override stored in LocalStorage.
-      const stored = localStorage.getItem("fet-theme");
-      document.documentElement.dataset.theme =
-        stored ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      document.getElementById("theme-toggle").addEventListener("click", () => {
-        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem("fet-theme", next);
-      });
+    <script is:inline>
+      window.fetTheme.apply();
+      document.getElementById('theme-toggle').addEventListener('click', window.fetTheme.toggle);
     </script>
   </body>
 </html>
+
+<style is:global>
+  .trust-copy { display: grid; gap: 24px; max-width: 75ch; }
+  .trust-copy section { display: grid; gap: 8px; }
+  .trust-copy .button { justify-self: start; }
+</style>

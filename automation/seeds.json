@@ -1,0 +1,15 @@
+{
+  "note": "Editorial candidate queue. priority: 3 = clearly useful & well-defined, 2 = useful, 1 = nice-to-have. No search-volume numbers are stored here; traffic only enters through analytics-feedback.json.",
+  "candidates": [
+    { "slug": "axial-stress", "title": "Axial Stress Calculator", "category": "materials", "keywords": ["stress", "force", "cross-section", "MPa"], "rationale": "Core mechanics-of-materials relation sigma = F/A; pairs with existing thermal and density tools.", "priority": 3 },
+    { "slug": "wire-size-awg", "title": "AWG Wire Diameter and Area Calculator", "category": "electrical", "keywords": ["AWG", "wire gauge", "cross-section"], "rationale": "Geometric AWG conversion only — no ampacity or code sizing claims.", "priority": 2 },
+    { "slug": "battery-c-rate", "title": "Battery C-Rate Calculator", "category": "energy", "keywords": ["C-rate", "charge rate", "discharge"], "rationale": "Complements battery capacity, runtime and charging-time tools.", "priority": 2 },
+    { "slug": "wheatstone-bridge", "title": "Wheatstone Bridge Balance Calculator", "category": "electronics", "keywords": ["bridge", "strain gauge", "null balance"], "rationale": "Classic four-resistor relation R1/R2 = R3/R4; simple and verifiable.", "priority": 2 },
+    { "slug": "noise-figure-cascade", "title": "Friis Noise Figure Cascade Calculator", "category": "rf", "keywords": ["Friis", "noise figure", "cascade", "NF"], "rationale": "Standard RF cascade relation; site already covers thermal noise and sensitivity.", "priority": 2 },
+    { "slug": "cantilever-deflection", "title": "Cantilever Beam Tip Deflection Calculator", "category": "mechanical", "keywords": ["beam", "deflection", "stiffness"], "rationale": "Standard elastic formula delta = FL^3/(3EI); clearly scope-limited with linear-elastic assumptions.", "priority": 2 },
+    { "slug": "power-pressure-area", "title": "Force from Pressure and Area Calculator", "category": "mechanical", "keywords": ["pressure", "force", "piston"], "rationale": "Pairs with hydraulic-cylinder-force; simple definitional relation.", "priority": 1 },
+    { "slug": "wind-power-swept-area", "title": "Available Wind Power Calculator", "category": "energy", "keywords": ["wind", "swept area", "power in the wind"], "rationale": "Ideal available power only, not turbine yield; fills a gap in the energy category.", "priority": 2 },
+    { "slug": "trapezoid-area", "title": "Trapezoid Area Calculator", "category": "civil", "keywords": ["trapezoid", "area", "geometry"], "rationale": "Simple geometry; civil coverage is thin.", "priority": 1 },
+    { "slug": "arithmetic-series-sum", "title": "Arithmetic Series Sum Calculator", "category": "math", "keywords": ["arithmetic sequence", "series", "sum"], "rationale": "Fundamental closed-form result; math category is thin.", "priority": 1 }
+  ]
+}

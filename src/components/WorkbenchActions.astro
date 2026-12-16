@@ -1,0 +1,53 @@
+---
+const { slug } = Astro.props as { slug: string };
+---
+<div class="form-actions" id="workbench-actions" data-slug={slug} hidden>
+  <button class="button button-ghost" type="button" aria-pressed="false" data-action="favorite">Favorite</button>
+  <button class="button button-ghost" type="button" data-action="share">Copy share link</button>
+  <button class="button button-ghost" type="button" data-action="print">Print</button>
+  <p class="field-guide" id="action-status" role="status"></p>
+</div>
+<script>
+  const actions = document.querySelector<HTMLElement>('#workbench-actions')!;
+  const form = document.querySelector<HTMLFormElement>('[data-calculation]')!;
+  const status = document.querySelector('#action-status')!;
+  const storageKey = `fet-favorite:${actions.dataset.slug}`;
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[name], select[name]')];
+  if (location.hash.startsWith('#calc=')) {
+    const params = new URLSearchParams(location.hash.slice(6));
+    for (const field of fields) {
+      const value = params.get(field.name);
+      if (value !== null && (!(field instanceof HTMLSelectElement) || [...field.options].some(o => o.value === value))) field.value = value;
+    }
+    form.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  const favorite = actions.querySelector<HTMLButtonElement>('[data-action=favorite]')!;
+  try { favorite.setAttribute('aria-pressed', String(localStorage.getItem(storageKey) === '1')); } catch {}
+  favorite.onclick = () => {
+    const next = favorite.getAttribute('aria-pressed') !== 'true';
+    try {
+      if (next) localStorage.setItem(storageKey, '1');
+      else localStorage.removeItem(storageKey);
+      favorite.setAttribute('aria-pressed', String(next));
+      status.textContent = next ? 'Saved to favorites on this browser.' : 'Removed from favorites.';
+    } catch { status.textContent = 'This browser blocked saving favorites.'; }
+  };
+  actions.querySelector<HTMLButtonElement>('[data-action=share]')!.onclick = async () => {
+    const url = new URL(location.pathname, location.origin);
+    url.hash = `calc=${new URLSearchParams(fields.map(field => [field.name, field.value])).toString()}`;
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      status.textContent = 'Share link copied, including the current inputs.';
+    } catch {
+      history.replaceState(null, '', url);
+      status.textContent = 'Copy the link from your address bar. It includes the current inputs.';
+    }
+  };
+  actions.querySelector<HTMLButtonElement>('[data-action=print]')!.onclick = () => print();
+  actions.hidden = false;
+</script>
+<style>
+  #action-status { align-self: center; }
+  [aria-pressed="true"] { border-color: var(--primary); color: var(--primary); }
+  @media print { #workbench-actions { display: none; } }
+</style>

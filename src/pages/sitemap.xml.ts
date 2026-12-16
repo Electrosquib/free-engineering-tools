@@ -2,7 +2,7 @@ import { publishedCategories, publishedTools } from '../engine/index';
 import { LAST_REVIEWED } from '../engine/seo';
 
 const staticPaths = [
-  '/', '/calculators/', '/about/', '/methodology/', '/contact/', '/privacy/', '/terms/', '/disclaimer/',
+  '/', '/calculators/', '/about/', '/methodology/', '/privacy/', '/terms/', '/disclaimer/',
 ];
 
 export function GET({ site }: { site?: URL }): Response {

@@ -37,5 +37,5 @@ Advertising and analytics ship **disabled**. Nothing loads and privacy copy stay
 
 ## Remaining external prerequisites
 
-- Real corrections/reporting channel in `src/pages/contact.astro` and operator review of privacy/terms.
+- Operator review of the privacy and terms pages against the actual host before ads go on (the contact page was removed; the site has no reporting channel).
 - Cloudflare Pages account + domain zone setup and production Lighthouse run (deployment steps: `README.md`).

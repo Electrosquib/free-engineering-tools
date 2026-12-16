@@ -37,7 +37,7 @@ const crumbs = [
   ...(tool ? [{ name: tool.category.name, path: `/calculators/${tool.category.id}/` }] : []),
   ...(title && !directory ? [{ name: title, path }] : []),
 ];
-const pageType = path === '/about/' ? 'AboutPage' : path === '/contact/' ? 'ContactPage' : collection ? 'CollectionPage' : 'WebPage';
+const pageType = path === '/about/' ? 'AboutPage' : collection ? 'CollectionPage' : 'WebPage';
 const orgId = `${origin}/#organization`;
 const siteId = `${origin}/#website`;
 const graph: Record<string, unknown>[] = [];
@@ -86,10 +86,10 @@ if (canonical) {
 const structuredData = graph.length ? { '@context': 'https://schema.org', '@graph': graph } : undefined;
 const adsense = adsenseClient();
 // Trust pages and the 404 carry no ad units, so they skip the AdSense loader too.
-const noAdPaths = new Set(['/about/', '/methodology/', '/contact/', '/privacy/', '/terms/', '/disclaimer/']);
+const noAdPaths = new Set(['/about/', '/methodology/', '/privacy/', '/terms/', '/disclaimer/']);
 const showAdsense = adsense && !noindex && !noAdPaths.has(path);
 const trustLinks = [
-  ['/about/', 'About'], ['/methodology/', 'Methodology'], ['/contact/', 'Contact & corrections'],
+  ['/about/', 'About'], ['/methodology/', 'Methodology'],
   ['/privacy/', 'Privacy & storage'], ['/terms/', 'Terms'], ['/disclaimer/', 'Engineering disclaimer'],
 ];
 const year = new Date().getFullYear();

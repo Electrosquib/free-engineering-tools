@@ -33,7 +33,6 @@ export function GET({ site }: { site?: URL }): Response {
     '',
     `- [About](${url('/about/')}): who runs the site and why it is free`,
     `- [Methodology](${url('/methodology/')}): how calculators are built, verified, and reviewed`,
-    `- [Contact & corrections](${url('/contact/')}): report an error or suggest a calculator`,
     `- [Engineering disclaimer](${url('/disclaimer/')}): verify results before safety-critical use`,
     `- [Full catalog with formulas](${url('/llms-full.txt')}): every calculator with its formulas, inputs, outputs, assumptions, and reference`,
   );

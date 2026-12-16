@@ -7,11 +7,17 @@ const foot = 0.3048;
 
 function converter(quantity: string, scales: readonly Scale[], value: number, example: number[], assumptions: string, min?: number, reference = nist, formulas?: readonly string[]): CatalogTool {
   const base = scales[0][0];
+  const fmt = (n: number) => Number(n.toPrecision(6)).toString();
   return {
     slug: `${quantity.toLowerCase().replace(' ', '-')}-conversion`, title: `${quantity} Unit Converter`, category: 'conversions',
     description: `Convert ${quantity.toLowerCase()} between ${scales.map(([symbol]) => symbol).join(', ')}.`,
     fields: [{ label: `${quantity} to convert`, unit: base, value, min, units: scales.map(([symbol, factor, offset]) => ({ symbol, factor, offset })) }],
-    outputs: scales.map(([unit, factor, offset], i) => ({ label: `Equivalent in ${unit}`, unit, formula: formulas?.[i] ?? (unit === base ? `Base quantity (${base}) = input × selected scale + selected offset` : `${unit} = (${base}${offset ? ` − ${offset}` : ''}) / ${factor}`) })),
+    outputs: scales.map(([unit, factor], i) => {
+      const formula = formulas?.[i] ?? (unit === base
+        ? `Base unit: ${base}`
+        : 1 / factor >= 1 ? `1 ${base} = ${fmt(1 / factor)} ${unit}` : `1 ${unit} = ${fmt(factor)} ${base}`);
+      return { label: `Equivalent in ${unit}`, unit, formula };
+    }),
     solve: ([x]) => scales.map(([, factor, offset]) => (x - (offset ?? 0)) / factor), example,
     assumptions, reference,
   };

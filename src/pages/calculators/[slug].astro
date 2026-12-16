@@ -11,6 +11,7 @@ import CatalogWorkbench from '../../components/CatalogWorkbench.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { LAST_REVIEWED, toolFaq, type FaqItem } from '../../engine/seo';
 import { toolDetails } from '../../engine/tool-details';
+import { contentBySlug } from '../../engine/content/index';
 
 export function getStaticPaths() {
   return [
@@ -30,9 +31,12 @@ const related = tool ? [...tools, ...publishedTools.filter(s => s.category.id !=
   .filter(s => s.slug !== tool.slug).slice(0, 3) : [];
 const reviewedLabel = new Date(`${LAST_REVIEWED}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
+const content = tool ? contentBySlug.get(tool.slug) : undefined;
 let faq: FaqItem[] = [];
+let citation: string | undefined;
 if (tool) {
   const details = toolDetails(tool);
+  citation = details.reference?.url;
   faq = toolFaq({
     title: tool.title,
     formulas: tool.formulas,
@@ -51,7 +55,7 @@ const ogImage = `/assets/og/${category.id}.png`;
   ogImage={ogImage}
   ogImageAlt={tool ? `${title} — free browser-based calculator` : `${category.name} calculators`}
   faq={tool ? faq : undefined}
-  app={tool ? { featureList: tool.outputs.map(output => output.label) } : undefined}
+  app={tool ? { featureList: tool.outputs.map(output => output.label), citation } : undefined}
   collection={!tool ? { items: tools.map(spec => ({ name: spec.title, url: `/calculators/${spec.slug}/` })) } : undefined}
 >
   <div class="container page-head">
@@ -68,6 +72,23 @@ const ogImage = `/assets/og/${category.id}.png`;
   <div class="container section-tight">
     {tool && (pilot ? <PilotWorkbench spec={pilot} /> : catalogTool ? <CatalogWorkbench tool={catalogTool} /> : <OhmsWorkbench />)}
     {tool && <AdSlot slot="tool-banner" />}
+    {tool && content && (
+      <div class="calc-notes section-tight">
+        <section class="panel work-panel" aria-labelledby="how-heading">
+          <h2 id="how-heading">How it works</h2>
+          <div class="panel-body">
+            <p>{content.how}</p>
+            <ul class="var-list">
+              {content.vars.map(item => <li><code class="var-sym">{item.sym}</code><span>{item.text}</span></li>)}
+            </ul>
+          </div>
+        </section>
+        <section class="panel work-panel" aria-labelledby="origin-heading">
+          <h2 id="origin-heading">Origin</h2>
+          <div class="panel-body"><p>{content.origin}</p></div>
+        </section>
+      </div>
+    )}
     {!tool && category.intro && <p class="category-intro">{category.intro}</p>}
     <section class:list={[tool && 'section-tight', 'tool-list']} aria-labelledby="category-tools">
       <div class="section-head"><h2 id="category-tools">{tool ? 'Related calculators' : 'Calculators'}</h2></div>
@@ -97,6 +118,10 @@ const ogImage = `/assets/og/${category.id}.png`;
 <style>
   .tool-list .tool-row + .tool-row { margin-top: 8px; }
   .byline { margin-top: 8px; font-size: .8125rem; color: var(--muted); }
+  .var-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .var-list li { display: flex; align-items: baseline; gap: 10px; }
+  .var-sym { flex: none; padding: 2px 7px; border-radius: 6px; background: var(--surface-alt); color: var(--primary); font: 600 .875rem var(--mono); }
+  .var-list span { color: var(--muted); font-size: .9375rem; }
   .category-intro { max-width: 75ch; margin-bottom: 8px; }
   .faq { padding: 16px; display: grid; gap: 16px; }
   .faq .section-head { margin-bottom: 0; }

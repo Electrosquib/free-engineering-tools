@@ -66,6 +66,11 @@ test('directory disciplines link to populated static category pages', async ({ p
 test('calculator pages carry FAQ content, structured data, and social metadata', async ({ page }) => {
   await page.goto('/calculators/ohms-law/');
   expect(await page.locator('.faq-item h3').count()).toBeGreaterThanOrEqual(2);
+  expect(await page.locator('.var-list li').count()).toBeGreaterThanOrEqual(3);
+  await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Origin' })).toBeVisible();
+  expect(await page.locator('.formula-math math').count()).toBeGreaterThanOrEqual(3);
+  await expect(page.locator('.panel', { hasText: 'Assumptions & source' }).getByRole('link').first()).toHaveAttribute('href', /^https:\/\//);
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
   const types = ld['@graph'].map((node: { '@type': string }) => node['@type']);
   expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'WebPage', 'BreadcrumbList', 'WebApplication', 'FAQPage']));

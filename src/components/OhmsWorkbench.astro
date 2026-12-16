@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Formula from './Formula.astro';
 import { definitionById } from '../engine/index';
 const spec = definitionById.get('ohms-law')!;
 ---
@@ -51,15 +52,15 @@ const spec = definitionById.get('ohms-law')!;
   <section class="panel work-panel">
     <h2><Icon name="math" /> Formula & calculation</h2>
     <div class="panel-body">
-      <div class="formula-list">{[...spec.formulas, 'P = V × I'].map(formula => <code class="formula">{formula}</code>)}</div>
+      <div class="formula-list">{[...spec.formulas, 'P = V × I'].map(formula => <Formula formula={formula} />)}</div>
       <p id="ohms-substitution" class="substitution">Example: 12 V ÷ 100 Ω = 0.12 A.</p>
     </div>
   </section>
   <section class="panel work-panel">
-    <h2>Assumptions &amp; references</h2>
+    <h2>Assumptions &amp; sources</h2>
     <div class="panel-body">
       <p>Use nonnegative magnitudes for a single ohmic resistor. The calculator assumes constant resistance and does not model heating or nonlinear loads.</p>
-      <p class="substitution"><a href="https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law">OpenStax — Ohm’s Law</a> · <a href="https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power">Electrical Energy and Power</a></p>
+      <p class="substitution"><strong>Sources:</strong> <a href="https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law" rel="noopener noreferrer">OpenStax — Ohm’s Law</a> · <a href="https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power" rel="noopener noreferrer">Electrical Energy and Power</a></p>
     </div>
   </section>
 </div>

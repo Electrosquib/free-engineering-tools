@@ -19,6 +19,12 @@ Everything here is generated from the calculator registry (`src/engine/index.ts`
 - Category pages get a unique two-sentence `intro` from `src/categories/index.ts`.
 - `byline` shows "Last reviewed <date>" on tool pages.
 
+## Per-calculator editorial content
+
+- `src/engine/content/<discipline>.ts` holds one `ToolContent` per published slug: a plain-language **How it works** paragraph, a **vars** glossary (symbol → meaning), and an **Origin** story about the formula or its inventor. `tests/content.test.ts` fails if any published tool is missing content or exceeds 60 words per paragraph.
+- Each workbench's "Assumptions & source" panel ends with a labelled **Source:** link, and the tool page passes that URL to the `WebApplication` schema as `citation`.
+- Formulas render as native MathML via KaTeX at build time (`src/components/Formula.astro` → `katex.renderToString(tex, { output: 'mathml' })`): no client JS, no web fonts, no KaTeX stylesheet. The plain-text formula string stays the key: `src/engine/tex.ts` maps it (plus a generated pattern for converter ratios like `1 m = 1000 mm`) to LaTeX. `tests/tex.test.ts` renders every formula in the registry and fails if a mapping is missing or KaTeX rejects the TeX.
+
 ## Build-time text endpoints
 
 | Route | Source | Content |

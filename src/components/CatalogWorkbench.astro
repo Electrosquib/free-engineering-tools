@@ -2,6 +2,7 @@
 import type { CatalogTool } from '../engine/catalog/types';
 import { formatNumber } from '../engine/format';
 import Icon from './Icon.astro';
+import Formula from './Formula.astro';
 
 const { tool } = Astro.props as { tool: CatalogTool };
 const example = (n: number, unit: string) => `${formatNumber(n)}${unit ? ` ${unit}` : ''}`;
@@ -39,14 +40,14 @@ const defaults = tool.fields.map(f => `${f.label}: ${example(f.value, f.unit)}`)
   <section class="panel work-panel">
     <h2><Icon name="math" /> Formulas &amp; worked example</h2>
     <div class="panel-body">
-      <div class="formula-list">{tool.outputs.map(output => <code class="formula">{output.formula}</code>)}</div>
+      <div class="formula-list">{tool.outputs.map(output => <Formula formula={output.formula} />)}</div>
       <p class="substitution">{defaults}.</p>
       <p>{tool.outputs.map((o, i) => `${o.label}: ${example(tool.example[i], o.unit)}`).join('; ')}.</p>
     </div>
   </section>
   <section class="panel work-panel">
-    <h2>Assumptions &amp; reference</h2>
-    <div class="panel-body"><p>{tool.assumptions}</p><p class="substitution"><a href={tool.reference.url}>{tool.reference.title}</a></p></div>
+    <h2>Assumptions &amp; source</h2>
+    <div class="panel-body"><p>{tool.assumptions}</p><p class="substitution"><strong>Source:</strong> <a href={tool.reference.url} rel="noopener noreferrer">{tool.reference.title}</a></p></div>
   </section>
 </div>
 <script>

@@ -78,6 +78,8 @@ export interface CalculatorSpec {
   publishStatus: PublishStatus;
   /** Optional modelling assumptions shown in the page FAQ (catalog tools carry their own). */
   assumptions?: string;
+  /** Optional source reference for tools that do not come from the catalog or pilot registries. */
+  reference?: { title: string; url: string };
 }
 
 /** Canonical engine registry (interface declared in schema.ts). */

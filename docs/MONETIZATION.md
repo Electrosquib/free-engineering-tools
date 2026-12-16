@@ -17,9 +17,11 @@ Advertising and analytics ship **disabled**. Nothing loads and privacy copy stay
 | Category page `/calculators/<discipline>/` | `category-footer` | after the tool list | 1 |
 | Calculator page `/calculators/<slug>/` | `tool-banner` | below the calculator and its formula/assumption panels, above the FAQ | 1 |
 | Calculator page `/calculators/<slug>/` | `tool-footer` | after the FAQ, above the footer | 1 |
+| Every ad-bearing page (desktop only) | `rail-left`, `rail-right` | fixed 160×600 side rails, rendered only when ads are enabled and shown at viewport ≥ 1860px, positioned outside the 1440px content column so content never reflows | 2 |
 | Trust pages, 404 | — | no units and no loader | 0 |
 
 - Rules kept: no unit inside an input/result panel or directly above the calculator; every unit stays below the primary task; homepage and directory density stays at one; never label a unit as a control or encourage clicks.
+- Side rails reserve nothing in the default build (no dashed placeholder) and are fixed-position, so enabling them causes no layout shift; on screens narrower than 1860px they are simply not displayed.
 
 ## Enabling ads
 

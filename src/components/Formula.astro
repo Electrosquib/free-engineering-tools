@@ -1,0 +1,14 @@
+---
+// Renders a plain formula string as native MathML (via KaTeX at build time,
+// zero client JS or web fonts) when a LaTeX mapping exists; plain code otherwise.
+import katex from 'katex';
+import { texFor } from '../engine/tex';
+
+const { formula } = Astro.props as { formula: string };
+const tex = texFor(formula);
+let rendered: string | undefined;
+if (tex) {
+  try { rendered = katex.renderToString(tex, { output: 'mathml', throwOnError: false, strict: false }); } catch { rendered = undefined; }
+}
+---
+{rendered ? <span class="formula formula-math" set:html={rendered} /> : <code class="formula">{formula}</code>}

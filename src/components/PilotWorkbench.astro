@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Formula from './Formula.astro';
 import type { Pilot } from '../engine/pilots';
 import { AMP_UNITS, OHM_UNITS, VOLT_UNITS } from '../engine/units';
 
@@ -64,13 +65,13 @@ const scales: Record<string, Record<string, number>> = {
   <section class="panel work-panel">
     <h2><Icon name="math" /> Formula &amp; worked example</h2>
     <div class="panel-body">
-      <div class="formula-list">{spec.formulas.map(formula => <code class="formula">{formula}</code>)}</div>
+      <div class="formula-list">{spec.formulas.map(formula => <Formula formula={formula} />)}</div>
       <p class="substitution">{spec.example}</p>
     </div>
   </section>
   <section class="panel work-panel">
-    <h2>Assumptions &amp; reference</h2>
-    <div class="panel-body"><p>{spec.assumptions}</p><p class="substitution"><a href={spec.reference.url}>{spec.reference.title}</a></p></div>
+    <h2>Assumptions &amp; source</h2>
+    <div class="panel-body"><p>{spec.assumptions}</p><p class="substitution"><strong>Source:</strong> <a href={spec.reference.url} rel="noopener noreferrer">{spec.reference.title}</a></p></div>
   </section>
 </div>
 

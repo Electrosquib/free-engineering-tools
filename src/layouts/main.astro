@@ -4,13 +4,14 @@ import Icon from '../components/Icon.astro';
 import { publishedCategories, publishedTools } from '../engine/index';
 import { DEFAULT_DESCRIPTION, LAST_REVIEWED, SITE_NAME, faqSchema, metaDescription, seoTitle, type FaqItem } from '../engine/seo';
 import { adsenseClient } from '../engine/ads';
+import AdSlot from '../components/AdSlot.astro';
 
 interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
   faq?: FaqItem[];
-  app?: { featureList: string[] };
+  app?: { featureList: string[]; citation?: string };
   collection?: { items: { name: string; url: string }[] };
   ogImage?: string;
   ogImageAlt?: string;
@@ -68,6 +69,7 @@ if (canonical) {
       applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (modern browser)', browserRequirements: 'Requires JavaScript',
       isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: app.featureList, publisher: { '@id': orgId }, dateModified: LAST_REVIEWED,
+      ...(app.citation ? { citation: app.citation } : {}),
       isPartOf: { '@id': pageId },
     });
   }
@@ -153,6 +155,10 @@ const year = new Date().getFullYear();
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
+    {showAdsense && <>
+      <aside class="ad-rail ad-rail--left" aria-label="Advertisement"><AdSlot slot="rail-left" variant="rail" /></aside>
+      <aside class="ad-rail ad-rail--right" aria-label="Advertisement"><AdSlot slot="rail-right" variant="rail" /></aside>
+    </>}
     <header class="site-header">
       <div class="container header-inner">
         <a href="/" class="logo"><img src="/assets/brand/favicon.svg" alt="" width="42" height="42" />Free Engineering Tools</a>

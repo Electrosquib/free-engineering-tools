@@ -61,3 +61,9 @@ Formula references, assumptions, and examples are included. Future calculators m
 - Tool FAQ sections, category intros, reviewed date — done.
 - Ad slots: 5 placements with reserved heights and gated loader — done; publisher ID, numeric ad units, and CMP consent remain.
 - Remaining: production deploy, real AdSense account + consent flow, Lighthouse on production.
+
+## Step 9 — Per-calculator depth & side ad rails — done locally (2026-12-15)
+- Sources labelled + linked on all 100 tools, citation in schema — done.
+- Origin story + How it works + variable glossary per calculator — done (`src/engine/content/`).
+- Formulas as real math via build-time KaTeX MathML (no client JS) — done (`src/engine/tex.ts`, `Formula.astro`).
+- Left/right 160×600 ad rails, desktop-only ≥1860px, ads-enabled builds only — done.

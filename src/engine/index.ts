@@ -68,6 +68,7 @@ export const engineRegistry: EngineRegistry = {
       verificationStatus: 'verified',
       publishStatus: 'published',
       assumptions: 'Assumes a single ohmic resistor at constant temperature, where voltage and current are proportional. In DC circuits power follows P = V × I. Results for real components change with heating and tolerance.',
+      reference: { title: 'OpenStax — Ohm’s Law (University Physics Volume 2)', url: 'https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law' },
     },
     ...pilots,
     ...catalogSpecs,

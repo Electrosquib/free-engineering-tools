@@ -19,7 +19,7 @@ export function toolDetails(spec: CalculatorSpec): ToolDetails {
     : undefined);
   return {
     assumptions: pilot?.assumptions ?? catalogTool?.assumptions ?? spec.assumptions,
-    reference: pilot?.reference ?? catalogTool?.reference,
+    reference: pilot?.reference ?? catalogTool?.reference ?? spec.reference,
     example,
     outputUnits: spec.outputs.map((_, i) => catalogTool?.outputs[i]?.unit ?? pilot?.outputUnits[i] ?? ''),
   };

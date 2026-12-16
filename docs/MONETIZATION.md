@@ -4,15 +4,29 @@ Advertising and analytics ship **disabled**. Nothing loads and privacy copy stay
 
 ## Ad slots
 
-- `src/components/AdSlot.astro` renders either a reserved placeholder or an AdSense unit when `PUBLIC_ADSENSE_CLIENT` (e.g. `ca-pub-…`) is set at build time. With the env var unset no script, cookie, or network request exists.
-- Current placements: one responsive banner on the homepage below the hero, one on calculator pages below the workbench. `.ad-slot` reserves `min-height: 80px` so enabling ads does not cause layout shift.
-- Keep slots out of input/result panels. Never label them as controls or encourage clicks. Keep homepage density at one banner.
+- `src/components/AdSlot.astro` renders either a reserved placeholder (default) or an AdSense unit when `PUBLIC_ADSENSE_CLIENT` (e.g. `ca-pub-…`) is set at build time. With the env var unset no script, cookie, or network request exists.
+- When the client is set, the layout adds one `adsbygoogle.js` loader (with a `preconnect`) to every indexable page that carries a slot; trust pages and the 404 skip it.
+- Slots reserve height in both states so enabling ads never shifts layout: `variant="banner"` reserves 100px, `variant="inline"` reserves 110px mobile / 250px desktop. Slots are hidden in print.
+
+### Placements (content-first, never between inputs and results)
+
+| Page | Placement name | Where | Count |
+| --- | --- | --- | --- |
+| Homepage | `home-banner` | between the discipline grid and the featured-calculator lists | 1 |
+| Directory `/calculators/` | `directory-banner` | mid-list, after the 12th tool row | 1 |
+| Category page `/calculators/<discipline>/` | `category-footer` | after the tool list | 1 |
+| Calculator page `/calculators/<slug>/` | `tool-banner` | below the calculator and its formula/assumption panels, above the FAQ | 1 |
+| Calculator page `/calculators/<slug>/` | `tool-footer` | after the FAQ, above the footer | 1 |
+| Trust pages, 404 | — | no units and no loader | 0 |
+
+- Rules kept: no unit inside an input/result panel or directly above the calculator; every unit stays below the primary task; homepage and directory density stays at one; never label a unit as a control or encourage clicks.
 
 ## Enabling ads
 
-1. Confirm publisher account and supply the real client ID via build env (`PUBLIC_ADSENSE_CLIENT=ca-pub-… npm run build`). Never commit the ID and never invent `ads.txt` lines — publish only the record the ad network gives you.
+1. Confirm publisher account and supply the real client ID via build env (`PUBLIC_ADSENSE_CLIENT=ca-pub-… npm run build`). Never commit the ID and never invent `ads.txt` lines — publish only the record the ad network gives you. Replace the placeholder slot name with numeric unit IDs (`unit` prop on `AdSlot`) once ad units exist.
 2. Wire a consent flow (CMP) that blocks `adsbygoogle` until consent, and update `src/pages/privacy.astro` to name the ad/analytics vendors and consent withdrawal path before shipping. Loading scripts without consent handling violates the spec (§16) and EU/UK rules.
 3. Verify the site works with ads blocked or unavailable; the slot collapses to its reserved box.
+4. Verify both env states from the emitted HTML: build with the client set and confirm `adsbygoogle` appears (home 1 unit, tool 2, directory 1, category 1, trust 0), then rebuild clean and confirm zero `adsbygoogle`/`googlesyndication` hits.
 
 ## Analytics and feedback
 

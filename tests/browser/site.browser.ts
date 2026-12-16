@@ -63,6 +63,20 @@ test('directory disciplines link to populated static category pages', async ({ p
   }
 });
 
+test('calculator pages carry FAQ content, structured data, and social metadata', async ({ page }) => {
+  await page.goto('/calculators/ohms-law/');
+  expect(await page.locator('.faq-item h3').count()).toBeGreaterThanOrEqual(2);
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
+  const types = ld['@graph'].map((node: { '@type': string }) => node['@type']);
+  expect(types).toEqual(expect.arrayContaining(['Organization', 'WebSite', 'WebPage', 'BreadcrumbList', 'WebApplication', 'FAQPage']));
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/assets\/og\/electrical\.png$/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://freeengineeringtools.com/calculators/ohms-law/');
+  expect((await page.request.get('/llms.txt')).status()).toBe(200);
+  expect((await page.request.get('/robots.txt')).status()).toBe(200);
+  expect((await page.request.get('/sitemap.xml')).status()).toBe(200);
+});
+
 test('homepage, directory, and Ohm’s Law fit a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ['/', '/calculators/', '/calculators/ohms-law/']) {

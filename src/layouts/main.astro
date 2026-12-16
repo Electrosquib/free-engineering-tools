@@ -2,19 +2,32 @@
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import { publishedCategories, publishedTools } from '../engine/index';
+import { DEFAULT_DESCRIPTION, LAST_REVIEWED, SITE_NAME, faqSchema, metaDescription, seoTitle, type FaqItem } from '../engine/seo';
+import { adsenseClient } from '../engine/ads';
 
-interface Props { title?: string; description?: string; noindex?: boolean }
-const { title, description, noindex = false } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  faq?: FaqItem[];
+  app?: { featureList: string[] };
+  collection?: { items: { name: string; url: string }[] };
+  ogImage?: string;
+  ogImageAlt?: string;
+}
+const { title, description, noindex = false, faq, app, collection, ogImage = '/assets/og/og-default.png', ogImageAlt } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const home = path === '/';
 const directory = path === '/calculators/';
-const siteName = 'Free Engineering Tools';
-const pageTitle = title ? `${title} — ${siteName}` : `${siteName} — Engineering made simpler`;
-const pageDescription = description ?? (directory
+const pageTitle = title ? seoTitle(title) : `${SITE_NAME} — Engineering made simpler`;
+const pageDescription = metaDescription(description ?? (directory
   ? 'Find free engineering calculators by name, formula, or discipline in the calculator directory.'
-  : 'Free, browser-only engineering calculators for students, engineers, and makers. No sign-up, instant results.');
+  : DEFAULT_DESCRIPTION));
 const site = Astro.site;
 const canonical = !noindex && site ? new URL(path, site).href : undefined;
+const origin = site ? new URL(site).origin : 'https://freeengineeringtools.com';
+const ogImageAbs = new URL(ogImage, origin).href;
+const ogAlt = ogImageAlt ?? `${SITE_NAME} — free browser-based engineering calculators`;
 const electrical = publishedCategories.some(category => category.id === 'electrical');
 const tool = publishedTools.find(spec => path === `/calculators/${spec.slug}/`);
 const crumbs = [
@@ -23,14 +36,56 @@ const crumbs = [
   ...(tool ? [{ name: tool.category.name, path: `/calculators/${tool.category.id}/` }] : []),
   ...(title && !directory ? [{ name: title, path }] : []),
 ];
-const structuredData = !canonical || !site ? undefined : home ? {
-  '@context': 'https://schema.org', '@type': 'WebSite', name: siteName, url: canonical,
-} : path.startsWith('/calculators/') ? {
-  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-  itemListElement: crumbs.map((crumb, index) => ({
-    '@type': 'ListItem', position: index + 1, name: crumb.name, item: new URL(crumb.path, site).href,
-  })),
-} : undefined;
+const pageType = path === '/about/' ? 'AboutPage' : path === '/contact/' ? 'ContactPage' : collection ? 'CollectionPage' : 'WebPage';
+const orgId = `${origin}/#organization`;
+const siteId = `${origin}/#website`;
+const graph: Record<string, unknown>[] = [];
+if (canonical) {
+  const pageId = `${canonical}#webpage`;
+  const showCrumbs = path.startsWith('/calculators/') && !directory;
+  graph.push(
+    { '@type': 'Organization', '@id': orgId, name: SITE_NAME, url: `${origin}/`, logo: { '@type': 'ImageObject', url: `${origin}/assets/brand/favicon.svg`, width: 64, height: 64 } },
+    { '@type': 'WebSite', '@id': siteId, name: SITE_NAME, url: `${origin}/`, description: DEFAULT_DESCRIPTION, inLanguage: 'en', publisher: { '@id': orgId } },
+    {
+      '@type': pageType, '@id': pageId, url: canonical, name: pageTitle, description: pageDescription,
+      isPartOf: { '@id': siteId }, inLanguage: 'en', dateModified: LAST_REVIEWED,
+      primaryImageOfPage: { '@type': 'ImageObject', url: ogImageAbs },
+      ...(showCrumbs ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
+    },
+  );
+  if (showCrumbs) {
+    graph.push({
+      '@type': 'BreadcrumbList', '@id': `${canonical}#breadcrumb`,
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem', position: index + 1, name: crumb.name, item: new URL(crumb.path, site ?? origin).href,
+      })),
+    });
+  }
+  if (app) {
+    const appId = `${canonical}#app`;
+    graph.push({
+      '@type': 'WebApplication', '@id': appId, name: title ?? SITE_NAME, url: canonical, description: pageDescription,
+      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (modern browser)', browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: app.featureList, publisher: { '@id': orgId }, dateModified: LAST_REVIEWED,
+      isPartOf: { '@id': pageId },
+    });
+  }
+  if (collection) {
+    graph.push({
+      '@type': 'ItemList', '@id': `${canonical}#list`, numberOfItems: collection.items.length,
+      itemListElement: collection.items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: new URL(item.url, origin).href })),
+    });
+  }
+  if (faq?.length) {
+    graph.push({ ...faqSchema(faq), '@id': `${canonical}#faq` });
+  }
+}
+const structuredData = graph.length ? { '@context': 'https://schema.org', '@graph': graph } : undefined;
+const adsense = adsenseClient();
+// Trust pages and the 404 carry no ad units, so they skip the AdSense loader too.
+const noAdPaths = new Set(['/about/', '/methodology/', '/contact/', '/privacy/', '/terms/', '/disclaimer/']);
+const showAdsense = adsense && !noindex && !noAdPaths.has(path);
 const trustLinks = [
   ['/about/', 'About'], ['/methodology/', 'Methodology'], ['/contact/', 'Contact & corrections'],
   ['/privacy/', 'Privacy & storage'], ['/terms/', 'Terms'], ['/disclaimer/', 'Engineering disclaimer'],
@@ -42,16 +97,35 @@ const year = new Date().getFullYear();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
     <meta name="description" content={pageDescription} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={siteName} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {!noindex && <>
+      <meta property="og:image" content={ogImageAbs} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={ogAlt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={pageTitle} />
+      <meta name="twitter:description" content={pageDescription} />
+      <meta name="twitter:image" content={ogImageAbs} />
+      <meta name="twitter:image:alt" content={ogAlt} />
+    </>}
     {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <link rel="icon" href="/assets/brand/favicon.svg" />
+    {showAdsense && <>
+      <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
+      <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`} crossorigin="anonymous"></script>
+    </>}
     <title>{pageTitle}</title>
     <script is:inline>
       window.fetTheme = (() => {

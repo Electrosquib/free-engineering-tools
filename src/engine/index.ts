@@ -67,6 +67,7 @@ export const engineRegistry: EngineRegistry = {
       layout: 'simple',
       verificationStatus: 'verified',
       publishStatus: 'published',
+      assumptions: 'Assumes a single ohmic resistor at constant temperature, where voltage and current are proportional. In DC circuits power follows P = V × I. Results for real components change with heating and tolerance.',
     },
     ...pilots,
     ...catalogSpecs,

@@ -1,15 +1,16 @@
 ---
 // Reserved advertising slot. Ads stay off unless PUBLIC_ADSENSE_CLIENT is set at
-// build time (see docs/MONETIZATION.md); the empty slot keeps its 80px height so
-// enabling ads never shifts layout.
-interface Props { slot: string; label?: string }
-const { slot, label = 'Reserved advertising space' } = Astro.props;
-const client = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.PUBLIC_ADSENSE_CLIENT;
+// build time (see docs/MONETIZATION.md). Every variant reserves its height in
+// both states so enabling ads never shifts layout.
+import { adsenseClient } from '../engine/ads';
+interface Props { slot: string; variant?: 'banner' | 'inline'; unit?: string; label?: string }
+const { slot, variant = 'banner', unit, label = 'Reserved advertising space' } = Astro.props;
+const client = adsenseClient();
 ---
-<div class="ad-slot" data-ad-slot={slot} aria-label={client ? 'Advertisement' : undefined} aria-hidden={client ? undefined : 'true'}>
+<div class:list={['ad-slot', `ad-slot--${variant}`]} data-ad-placement={slot} aria-label={client ? 'Advertisement' : undefined} aria-hidden={client ? undefined : 'true'}>
   {client ? (
     <>
-      <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client={client} data-ad-slot={unit ?? slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
       <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
     </>
   ) : <span>{label}</span>}

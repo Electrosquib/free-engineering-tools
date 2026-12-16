@@ -55,3 +55,9 @@ Formula references, assumptions, and examples are included. Future calculators m
 - `docs/MONETIZATION.md` documents ad configuration (`PUBLIC_ADSENSE_CLIENT` build env gates `AdSlot.astro`; slots reserved on homepage + calculator pages, disabled by default) and consent/analytics prerequisites.
 - CI verifies and archives the built site. README documents Cloudflare Pages Direct Upload. No deployment, domain changes, or hosted CI run performed.
 - Do not claim public deployment until actually completed and verified.
+
+## Step 8 — SEO, answer-engine optimization & ad inventory — done locally (2026-12-15)
+- Metadata, OG/Twitter, generated social cards, JSON-LD `@graph` (WebApplication, FAQPage, ItemList, CollectionPage, BreadcrumbList), llms.txt + llms-full.txt, robots AI allows, sitemap lastmod — done; see docs/SEO.md.
+- Tool FAQ sections, category intros, reviewed date — done.
+- Ad slots: 5 placements with reserved heights and gated loader — done; publisher ID, numeric ad units, and CMP consent remain.
+- Remaining: production deploy, real AdSense account + consent flow, Lighthouse on production.

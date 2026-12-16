@@ -31,3 +31,5 @@ On Linux CI, use `npx playwright install --with-deps chromium` to install the br
 4. After upload, verify the homepage, calculator directory and one calculator load over HTTPS, an unknown URL returns HTTP 404 with the custom page, and `robots.txt` points to the sitemap. Check that sitemap locations match their pages’ canonical tags.
 
 The sitemap includes published calculators, their populated categories, and static public pages. When adding a static page, update `src/pages/sitemap.xml.ts` if it should be indexed.
+
+`public/_headers` (security headers + immutable caching for `/_astro/*`) is copied into `dist/` for Cloudflare Pages. SEO, structured data, and the `/llms.txt` / `/llms-full.txt` answer-engine files are documented in [docs/SEO.md](docs/SEO.md); regenerate social preview cards with `npx tsx scripts/generate-og.ts`.

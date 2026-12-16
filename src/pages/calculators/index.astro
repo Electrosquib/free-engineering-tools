@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/main.astro';
 import Icon from '../../components/Icon.astro';
 import ToolSearch from '../../components/ToolSearch.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { publishedCategories, publishedTools } from '../../engine/index';
 ---
 <MainLayout title="All Calculators" description="Search engineering calculators and unit converters by name, formula, or discipline.">
@@ -22,13 +23,14 @@ import { publishedCategories, publishedTools } from '../../engine/index';
           <h2 id="results-heading">Calculators</h2><p id="search-count" role="status"></p>
           <button class="button button-ghost" id="show-favorites" aria-pressed="false" type="button" hidden>Favorites only</button>
         </div>
-        {publishedTools.map(spec => (
+        {publishedTools.map((spec, index) => (<>
           <a class="tool-row" href={`/calculators/${spec.slug}/`} data-slug={spec.slug} data-search={[spec.title, spec.description, spec.category.name, ...spec.keywords, ...spec.formulas].join(' ')}>
             <span class="icon-chip"><Icon name="calculator" /></span>
             <span><strong>{spec.title}</strong><small>{spec.category.name}</small></span>
             <span class="chevron" aria-hidden="true">›</span>
           </a>
-        ))}
+          {index === 11 && <div class="dir-ad"><AdSlot slot="directory-banner" /></div>}
+        </>))}
         <div id="search-empty" class="panel" hidden>No matching calculators. Edit your search or turn off the favorites filter.</div>
       </section>
     </div>

@@ -76,6 +76,8 @@ export interface CalculatorSpec {
   verificationStatus: VerificationStatus;
   /** Publish status — derived from verificationStatus, never hardcoded (§20). */
   publishStatus: PublishStatus;
+  /** Optional modelling assumptions shown in the page FAQ (catalog tools carry their own). */
+  assumptions?: string;
 }
 
 /** Canonical engine registry (interface declared in schema.ts). */

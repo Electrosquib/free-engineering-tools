@@ -30,7 +30,7 @@ On Linux CI, use `npx playwright install --with-deps chromium` to install the br
 3. In [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/), attach `freeengineeringtools.com` after configuring the domain’s Cloudflare zone. `astro.config.mjs` is the source for the canonical origin; if the production domain changes, update it and rebuild before uploading. Redirect alternate production hostnames to the canonical one; keep pre-release previews private or out of search.
 4. After upload, verify the homepage, calculator directory and one calculator load over HTTPS, an unknown URL returns HTTP 404 with the custom page, and `robots.txt` points to the sitemap. Check that sitemap locations match their pages’ canonical tags.
 
-Live deployment: Cloudflare Pages project `free-engineering-tools` (https://free-engineering-tools.pages.dev). Redeploy with `npx wrangler pages deploy dist --project-name=free-engineering-tools --branch=main` after `npm run build`.
+Live: https://freeengineeringtools.com (Cloudflare Pages project `free-engineering-tools`, also at https://free-engineering-tools.pages.dev). Redeploy with `npx wrangler pages deploy dist --project-name=free-engineering-tools --branch=main` after `npm run build`.
 
 The sitemap includes published calculators, their populated categories, and static public pages. When adding a static page, update `src/pages/sitemap.xml.ts` if it should be indexed.
 

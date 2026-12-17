@@ -28,6 +28,6 @@ Section: General Chat (or the appropriate Projects/Products area). Short post: "
 Submit as an alternative to Calculator.net / Omnicalculator: name "Free Engineering Tools", URL `https://freeengineeringtools.com/`, category Education → Calculators, short description: "Free browser-only engineering calculators for electrical, electronics, RF, energy, mechanical, civil and materials work. No sign-up, formulas and sources on every page."
 
 ## 5. GitHub awesome-list PR
-- `xxczaki/awesome-calculators` (Web section): `- [Free Engineering Tools](https://freeengineeringtools.com/) - Free browser-only engineering calculators with formulas, assumptions, and sources on every page.`
+- `xxczaki/awesome-calculators` (Web section): PR open — https://github.com/xxczaki/awesome-calculators/pull/252 (entry: `- [Free Engineering Tools](https://freeengineeringtools.com/) - Free browser-only engineering calculators with formulas, assumptions, and sources on every page.`)
 - `a-dev/awesome-calculators`: same line, check its section names first.
 One suggestion per PR, follow each list's contributing guide, never edit other entries.

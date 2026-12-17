@@ -245,4 +245,20 @@ export const electronics: readonly CatalogTool[] = [
     assumptions: 'Use on-resistance at the intended junction temperature and gate voltage. Enter RMS current over on-time only. Excludes switching, gate-drive, and body-diode losses.',
     reference: { title: 'Texas Instruments — Power Loss Calculation for Synchronous Buck Converters', url: 'https://www.ti.com/lit/slpa009' },
   },
+  {
+    slug: 'wheatstone-bridge', title: 'Wheatstone Bridge Balance Calculator', category: 'electronics',
+    description: 'Find the unknown fourth-arm resistance that balances a four-resistor Wheatstone bridge from the other three arms.',
+    fields: [
+      resistance(1000, 'Arm resistance R₁'), resistance(2000, 'Arm resistance R₂'), resistance(1000, 'Arm resistance R₃'),
+    ],
+    outputs: [
+      { label: 'Balanced unknown resistance Rₓ (R₄)', unit: 'Ω', formula: 'Rₓ = R₂ × R₃ / R₁' },
+      { label: 'Resistance ratio', unit: '', formula: 'Ratio = R₂ / R₁' },
+    ],
+    solve: ([r1, r2, r3]) => [r2 * r3 / r1, r2 / r1],
+    example: [2000, 2],
+    assumptions: 'Arms are numbered around the bridge so that R₁ and R₂ form one divider and R₃ and Rₓ the other; balance holds when R₁/R₂ = R₃/Rₓ. Assumes ideal linear resistors and a detector of infinite impedance at balance. This is the balance condition only: it does not analyse sensitivity, excitation, or self-heating.',
+    reference: { title: 'OpenStax — College Physics 2e: Null Measurements', url: 'https://openstax.org/books/college-physics-2e/pages/21-5-null-measurements' },
+    keywords: ['bridge', 'strain gauge', 'null balance', 'unknown resistance', 'four-resistor bridge'],
+  },
 ];

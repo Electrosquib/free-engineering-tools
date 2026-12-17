@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "test:browser": "playwright test",
     "automation": "node automation/pipeline.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

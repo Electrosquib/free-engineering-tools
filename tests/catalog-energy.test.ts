@@ -103,10 +103,10 @@ it('estimates simple solar payback only when recurring net savings are positive'
   expect(tool('solar-payback-period').solve([10000, 50, 60])).toMatch(/positive net.*savings/i);
 });
 
-it('lists fourteen distinct energy calculators without duplicating battery runtime', () => {
+it('lists fifteen distinct energy calculators without duplicating battery runtime', () => {
   const slugs = energy.map(entry => entry.slug);
-  expect(new Set(slugs).size).toBe(14);
-  expect(slugs).toHaveLength(14);
+  expect(new Set(slugs).size).toBe(15);
+  expect(slugs).toHaveLength(15);
   expect(slugs).not.toContain('battery-runtime');
   expect(energy.every(entry => entry.category === 'energy')).toBe(true);
 });

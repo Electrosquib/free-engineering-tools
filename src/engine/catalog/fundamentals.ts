@@ -53,4 +53,13 @@ export const fundamentals = [
   t('mechanical', 'dynamic-pressure', 'Dynamic Pressure Calculator', 'Calculate the dynamic pressure term from fluid density and relative speed.',
     [field('Fluid density', 'kg/m³', 1.2, '+'), field('Relative speed', 'm/s', 20, '≥0')], [out('Dynamic pressure', 'Pa', 'q = ρ v² / 2')],
     ([rho,v]) => [rho*v*v/2], [240], 'Enter local density and speed relative to the fluid. Dynamic pressure alone does not determine actual load or compressible stagnation pressure.', {title:'NASA Glenn — Dynamic Pressure',url:'https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/dynamic-pressure-2/'}),
+  t('materials', 'axial-stress', 'Axial Stress Calculator', 'Calculate average normal stress from a concentric axial force and a member cross-sectional area.',
+    [{ label: 'Axial force', unit: 'N', value: 1000, units: [{ symbol: 'N', factor: 1 }, { symbol: 'kN', factor: 1000 }, { symbol: 'lbf', factor: 1112/250 }] },
+     { label: 'Cross-sectional area', unit: 'm²', value: 0.0001, min: 0, exclusiveMin: true, units: [{ symbol: 'm²', factor: 1 }, { symbol: 'mm²', factor: 1e-6 }, { symbol: 'cm²', factor: 1e-4 }, { symbol: 'in²', factor: 0.00064516 }] }],
+    [out('Average axial stress', 'MPa', 'σ = F / A'), out('Average axial stress', 'Pa', 'σ = F / A')],
+    ([f,a]) => [f/a/1e6, f/a], [10, 1e7], 'Assumes a prismatic member loaded concentrically, with the force distributed uniformly over the cross-section and evaluated away from stress concentrations. Positive values denote tension and negative values compression. This is average normal stress, not a strength, buckling, or code-compliance check.', open('university-physics-volume-1', '12-3-stress-strain-and-elastic-modulus', 'Stress, Strain, and Elastic Modulus')),
+  t('civil', 'trapezoid-area', 'Trapezoid Area Calculator', 'Find a trapezoid’s area, median width, and symmetric sloped side from its two bases and height.',
+    [m('Top base a', 3), m('Bottom base b', 5), m('Height h', 2)],
+    [out('Area', 'm²', 'Area = (a + b) h / 2'), out('Median width', 'm', 'm = (a + b) / 2'), out('Sloped side (isosceles)', 'm', 's = √(h² + ((b − a)/2)²)')],
+    ([a,b,h]) => [(a+b)*h/2, (a+b)/2, Math.hypot(h,(b-a)/2)], [8, 4, 2.23606797749979], 'Bases and height must be positive. The sloped side assumes a symmetric (isosceles) trapezoid; for any other trapezoid it is not determined by the three inputs.', open('contemporary-mathematics', '10-4-polygons-perimeter-and-circumference', 'Polygons, Perimeter, and Circumference')),
 ] satisfies readonly CatalogTool[];

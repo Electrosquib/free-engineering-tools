@@ -131,4 +131,15 @@ export const mechanicalContent: Record<string, ToolContent> = {
     ],
     origin: 'Daniel Bernoulli’s 1738 Hydrodynamica set out how pressure falls where speed rises, the principle behind the pitot tube and the aeroplane airspeed indicator that measures q today.',
   },
+  'cantilever-deflection': {
+    how: 'Applies the linear-elastic beam formula to find the tip deflection of a uniform cantilever carrying a point load at its free end, in millimetres and metres.',
+    vars: [
+      { sym: 'F', text: 'Point load applied at the free end, in newtons.' },
+      { sym: 'L', text: 'Span from the fixed support to the free end, in metres.' },
+      { sym: 'E', text: 'Young’s modulus of the beam material, in gigapascals.' },
+      { sym: 'I', text: 'Second moment of area about the bending axis, in mm⁴.' },
+      { sym: 'δ', text: 'Tip deflection, in millimetres and metres.' },
+    ],
+    origin: 'Galileo’s 1638 Discorsi reasoned about breaking beams but misread where the stress peaks. Jacob Bernoulli and later Euler built the correct elastic-beam theory in the 1700s, yielding the formula still used for cantilevers.',
+  },
 };

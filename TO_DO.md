@@ -67,3 +67,8 @@ Formula references, assumptions, and examples are included. Future calculators m
 - Origin story + How it works + variable glossary per calculator — done (`src/engine/content/`).
 - Formulas as real math via build-time KaTeX MathML (no client JS) — done (`src/engine/tex.ts`, `Formula.astro`).
 - Left/right 160×600 ad rails, desktop-only ≥1860px, ads-enabled builds only — done.
+
+## Step 11 — Visibility batch — done (2026-12-16)
+- Six new calculators (axial-stress, trapezoid-area, wire-size-awg, battery-c-rate, wheatstone-bridge, cantilever-deflection) with content, MathML and tests — done.
+- IndexNow key + `npm run indexnow`; Cloudflare Web Analytics beacon gated on `PUBLIC_CF_ANALYTICS_TOKEN`; privacy disclosure — done.
+- Remaining: owner pastes Cloudflare Web Analytics token into `.env`; owner publishes Google consent message in AdSense; outreach posts from `docs/LAUNCH.md`.

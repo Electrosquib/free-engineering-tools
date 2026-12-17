@@ -149,6 +149,20 @@ export const TEX: Record<string, string> = {
   "K = °C + 273.15": "T_{\\text{K}} = T_{\\text{°C}} + 273.15",
   "°C = K − 273.15": "T_{\\text{°C}} = T_{\\text{K}} - 273.15",
   "°F = °C × 9/5 + 32": "T_{\\text{°F}} = \\tfrac{9}{5}\\,T_{\\text{°C}} + 32",
+  "σ = F / A": "\\sigma = \\dfrac{F}{A}",
+  "d = 0.127 × 92^((36 − n)/39) mm": "d_{\\text{mm}} = 0.127 \\cdot 92^{(36 - n)/39}",
+  "d = 0.005 × 92^((36 − n)/39) in": "d_{\\text{in}} = 0.005 \\cdot 92^{(36 - n)/39}",
+  "A = π d² / 4": "A = \\dfrac{\\pi d^{2}}{4}",
+  "R = ρ_Cu × 304.8 m / A, ρ_Cu = 1.7241×10⁻⁸ Ω·m": "R = \\dfrac{\\rho_{Cu} \\cdot 304.8\\,\\text{m}}{A}, \\quad \\rho_{Cu} = 1.7241 \\times 10^{-8}\\,\\Omega\\cdot\\text{m}",
+  "C-rate = I / C": "\\text{C-rate} = \\dfrac{I}{C}",
+  "t = C / I": "t = \\dfrac{C}{I}",
+  "I₁C = C × 1 h⁻¹": "I_{1C} = C \\cdot 1\\,\\text{h}^{-1}",
+  "Rₓ = R₂ × R₃ / R₁": "R_x = \\dfrac{R_2 \\cdot R_3}{R_1}",
+  "Ratio = R₂ / R₁": "\\text{Ratio} = \\dfrac{R_2}{R_1}",
+  "δ = F L³ / (3 E I)": "\\delta = \\dfrac{F L^{3}}{3 E I}",
+  "Area = (a + b) h / 2": "A = \\dfrac{(a + b)\\,h}{2}",
+  "m = (a + b) / 2": "m = \\dfrac{a + b}{2}",
+  "s = √(h² + ((b − a)/2)²)": "s = \\sqrt{h^{2} + \\left(\\dfrac{b - a}{2}\\right)^{2}}",
 };
 
 /**

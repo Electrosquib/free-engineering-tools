@@ -152,4 +152,14 @@ export const energyContent: Record<string, ToolContent> = {
     ],
     origin: 'Payback as an investment test dates to early 20th-century project appraisal. Rooftop PV made it household arithmetic in the 2010s, when module prices fell roughly 90% in a decade.',
   },
+  'battery-c-rate': {
+    how: 'Divides load current by rated capacity to give the C-rate, the current that would empty the pack in one hour. It also reports ideal run time at that current and the 1C current.',
+    vars: [
+      { sym: 'C', text: 'Rated battery capacity, in amp-hours (or milliampere-hours).' },
+      { sym: 'I', text: 'Constant load current drawn from the battery, in amps.' },
+      { sym: 'C-rate', text: 'Discharge rate relative to capacity, in 1/h; 2C empties in half an hour.' },
+      { sym: 't', text: 'Ideal run time at that current, in hours.' },
+    ],
+    origin: 'C-rate label came with rechargeable cells for models and power tools in the 1990s, when packs were sold by how many multiples of capacity they could deliver safely. A 5C pack promised five times its amp-hour rating.',
+  },
 };

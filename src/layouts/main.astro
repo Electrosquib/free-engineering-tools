@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import { publishedCategories, publishedTools } from '../engine/index';
 import { DEFAULT_DESCRIPTION, LAST_REVIEWED, SITE_NAME, faqSchema, metaDescription, seoTitle, type FaqItem } from '../engine/seo';
 import { adsenseClient } from '../engine/ads';
+import { cfAnalyticsToken } from '../engine/analytics';
 import AdSlot from '../components/AdSlot.astro';
 
 interface Props {
@@ -85,6 +86,7 @@ if (canonical) {
 }
 const structuredData = graph.length ? { '@context': 'https://schema.org', '@graph': graph } : undefined;
 const adsense = adsenseClient();
+const analytics = cfAnalyticsToken();
 // Trust pages and the 404 carry no ad units, so they skip the AdSense loader too.
 const noAdPaths = new Set(['/about/', '/methodology/', '/privacy/', '/terms/', '/disclaimer/']);
 const showAdsense = adsense && !noindex && !noAdPaths.has(path);
@@ -128,6 +130,7 @@ const year = new Date().getFullYear();
       <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
       <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`} crossorigin="anonymous"></script>
     </>}
+    {analytics && !noindex && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analytics })}></script>}
     <title>{pageTitle}</title>
     <script is:inline>
       window.fetTheme = (() => {

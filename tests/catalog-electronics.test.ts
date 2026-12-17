@@ -155,7 +155,7 @@ test('Catalog runner rejects a fractional ADC bit count', () => {
 
 test('Electronics catalog contains only the new tools and has no duplicate slugs', () => {
   const slugs = electronics.map(({ slug }) => slug);
-  expect(slugs).toHaveLength(18);
+  expect(slugs).toHaveLength(19);
   expect(new Set(slugs).size).toBe(slugs.length);
   expect(slugs).not.toContain('voltage-divider');
   expect(slugs).not.toContain('rc-low-pass-filter');

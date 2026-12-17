@@ -210,4 +210,14 @@ export const electronicsContent: Record<string, ToolContent> = {
     ],
     origin: 'Dawon Kahng and Martin Atalla built the first working MOSFET at Bell Labs in 1959. Its low on-resistance made switching supplies efficient, but conduction loss still sets efficiency and heatsink size.',
   },
+  'wheatstone-bridge': {
+    how: 'Finds the unknown fourth-arm resistance that balances a four-resistor bridge, where no current flows through the detector between the two junctions: Rₓ = R₂ × R₃ / R₁.',
+    vars: [
+      { sym: 'R₁', text: 'First known arm resistance, in ohms.' },
+      { sym: 'R₂', text: 'Second known arm resistance, in ohms.' },
+      { sym: 'R₃', text: 'Third known arm resistance, in ohms.' },
+      { sym: 'Rₓ', text: 'Unknown arm resistance needed for balance, in ohms.' },
+    ],
+    origin: 'Samuel Hunter Christie described the balanced bridge in 1833. Charles Wheatstone took it up in 1843 and gave it his name. The null-balance method later became the heart of the strain gauge, patented by Arthur C. Ruge in 1938.',
+  },
 };

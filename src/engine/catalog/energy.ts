@@ -249,4 +249,22 @@ export const energy: readonly CatalogTool[] = [
     reference: { title: 'U.S. DOE — Simple Photovoltaic Economic Calculations', url: 'https://www1.eere.energy.gov/solar/pdfs/simple_pv_economic_calculations_mi.pdf' },
     keywords: ['solar break-even', 'simple payback'],
   },
+  {
+    slug: 'battery-c-rate', title: 'Battery C-Rate Calculator', category: 'energy',
+    description: 'Convert a battery’s rated capacity and load current into a C-rate, ideal run time at that rate, and the 1C current.',
+    fields: [
+      { label: 'Rated capacity', unit: 'Ah', value: 5, min: 0, exclusiveMin: true, units: [{ symbol: 'Ah', factor: 1 }, { symbol: 'mAh', factor: 0.001 }] },
+      { label: 'Load current', unit: 'A', value: 1, min: 0, exclusiveMin: true, units: [{ symbol: 'A', factor: 1 }, { symbol: 'mA', factor: 0.001 }] },
+    ],
+    outputs: [
+      { label: 'C-rate', unit: '1/h', formula: 'C-rate = I / C' },
+      { label: 'Ideal run time at this rate', unit: 'h', formula: 't = C / I' },
+      { label: '1C current', unit: 'A', formula: 'I₁C = C × 1 h⁻¹' },
+    ],
+    solve: ([capacity, current]) => [current / capacity, capacity / current, capacity],
+    example: [0.2, 5, 5],
+    assumptions: 'Assumes the full rated capacity is usable at a constant current and that capacity is independent of discharge rate. Real cells deliver less at high C-rates and are limited by their maximum charge and discharge ratings, which this tool does not specify.',
+    reference: { title: 'Battery University — BU-402: What Is C-rate?', url: 'https://batteryuniversity.com/article/bu-402-what-is-c-rate' },
+    keywords: ['C-rate', 'charge rate', 'discharge rate', '1C current', 'battery runtime'],
+  },
 ];

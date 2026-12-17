@@ -7,7 +7,7 @@ export const SITE_NAME = 'Free Engineering Tools';
 export const DEFAULT_DESCRIPTION =
   'Free, browser-only engineering calculators for students, engineers, and makers. No sign-up, instant results.';
 /** Last content review date — drives sitemap lastmod and schema dateModified. */
-export const LAST_REVIEWED = '2026-12-15';
+export const LAST_REVIEWED = '2026-12-16';
 
 const TITLE_BUDGET = 60;
 

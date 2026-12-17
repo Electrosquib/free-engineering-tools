@@ -206,4 +206,25 @@ export const electrical: readonly CatalogTool[] = [
     assumptions: 'Two ideal linear inductors with positive inductance and no mutual coupling, winding resistance, or core saturation.',
     reference: { title: 'All About Circuits — Series and Parallel Inductors', url: 'https://www.allaboutcircuits.com/TEXTBOOK/direct-current/chpt-15/series-and-parallel-inductors' },
   },
+  {
+    slug: 'wire-size-awg', category: 'electrical', title: 'AWG Wire Diameter and Area Calculator',
+    description: 'Convert an AWG gauge number to conductor diameter, cross-sectional area, and annealed copper resistance per 1000 ft at 20 °C.',
+    keywords: ['AWG', 'wire gauge', 'wire diameter', 'cross-sectional area', 'copper resistance'],
+    fields: [{ label: 'AWG gauge number (0000 = −3)', unit: 'AWG', value: 12, min: -3, max: 40, integer: true }],
+    outputs: [
+      { label: 'Conductor diameter', unit: 'mm', formula: 'd = 0.127 × 92^((36 − n)/39) mm' },
+      { label: 'Conductor diameter', unit: 'in', formula: 'd = 0.005 × 92^((36 − n)/39) in' },
+      { label: 'Cross-sectional area', unit: 'mm²', formula: 'A = π d² / 4' },
+      { label: 'Copper resistance', unit: 'Ω/1000 ft', formula: 'R = ρ_Cu × 304.8 m / A, ρ_Cu = 1.7241×10⁻⁸ Ω·m' },
+    ],
+    solve: ([n]) => {
+      const dIn = 0.005 * Math.pow(92, (36 - n) / 39);
+      const dMm = dIn * 25.4;
+      const areaMm2 = Math.PI * dMm * dMm / 4;
+      return [dMm, dIn, areaMm2, 1.7241e-8 * 304.8 / (areaMm2 * 1e-6)];
+    },
+    example: [2.0525253884939474, 0.08080808616117904, 3.3087728761114747, 1.5882192573386393],
+    assumptions: 'Geometric AWG scale for solid, round conductors: gauge 36 is 0.005 in and each step changes diameter by 92^(1/39). Resistance is for annealed copper at 20 °C using ρ = 1.7241×10⁻⁸ Ω·m, for the conductor only. Excludes stranding, insulation, temperature rise, skin effect, and ampacity — not a wire-sizing or code-compliance tool.',
+    reference: { title: 'The Engineering ToolBox — AWG Wire Gauge Chart', url: 'https://www.engineeringtoolbox.com/awg-wire-gauge-d_731.html' },
+  },
 ] satisfies readonly CatalogTool[];

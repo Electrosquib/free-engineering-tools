@@ -123,4 +123,14 @@ export const electricalContent: Record<string, ToolContent> = {
     ],
     origin: 'Joseph Henry noticed self-induction in 1832 while building electromagnets at Princeton, and Faraday reached the same idea independently in 1831. Oliver Heaviside coined the word inductance in 1886, and the henry became the unit in 1893.',
   },
+  'wire-size-awg': {
+    how: 'Converts an AWG gauge number to diameter with the geometric 92-based scale, then derives the cross-sectional area and the resistance of annealed copper per 1000 feet at 20 °C.',
+    vars: [
+      { sym: 'n', text: 'AWG gauge number; 0000 is entered as −3, 000 as −2, and 00 as −1.' },
+      { sym: 'd', text: 'Conductor diameter, in millimetres and inches.' },
+      { sym: 'A', text: 'Cross-sectional area of the conductor, in square millimetres.' },
+      { sym: 'R', text: 'Annealed copper resistance per 1000 ft (304.8 m) at 20 °C, in ohms.' },
+    ],
+    origin: 'The gauge appeared in 1857 when J. R. Brown of the Waterbury Brass Company standardised brass and copper wire for drawing dies. Stepping 39 times by the 92nd root, about 1.1229 per step, it became the American Wire Gauge.',
+  },
 };

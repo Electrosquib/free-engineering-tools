@@ -208,4 +208,27 @@ export const mechanical: readonly CatalogTool[] = [
     reference: { title: 'OpenStax University Physics — Rotational Variables', url: 'https://openstax.org/books/university-physics-volume-1/pages/10-1-rotational-variables' },
     keywords: ['pulley speed', 'linear belt velocity', 'pitch diameter'],
   },
+  {
+    slug: 'cantilever-deflection', title: 'Cantilever Beam Tip Deflection Calculator', category: 'mechanical',
+    description: 'Calculate the tip deflection of a uniform cantilever beam carrying a point load at its free end.',
+    fields: [
+      { label: 'Point load at free end', unit: 'N', value: 100, min: 0, units: [{ symbol: 'N', factor: 1 }, { symbol: 'kN', factor: 1000 }, { symbol: 'lbf', factor: 1112 / 250 }] },
+      { label: 'Cantilever length', unit: 'm', value: 1, min: 0, exclusiveMin: true, units: [{ symbol: 'm', factor: 1 }, { symbol: 'mm', factor: 0.001 }, { symbol: 'ft', factor: 0.3048 }] },
+      { label: 'Young’s modulus E', unit: 'GPa', value: 200, min: 0, exclusiveMin: true, units: [{ symbol: 'GPa', factor: 1 }, { symbol: 'MPa', factor: 0.001 }, { symbol: 'Pa', factor: 1e-9 }] },
+      { label: 'Second moment of area I', unit: 'mm⁴', value: 10000, min: 0, exclusiveMin: true, units: [{ symbol: 'mm⁴', factor: 1 }, { symbol: 'cm⁴', factor: 1e4 }, { symbol: 'm⁴', factor: 1e12 }, { symbol: 'in⁴', factor: 416231.4256 }] },
+    ],
+    outputs: [
+      { label: 'Tip deflection', unit: 'mm', formula: 'δ = F L³ / (3 E I)' },
+      { label: 'Tip deflection', unit: 'm', formula: 'δ = F L³ / (3 E I)' },
+    ],
+    solve: ([force, length, modulus, inertia]) => {
+      const delta = force * length ** 3 / (3 * modulus * 1e9 * inertia * 1e-12);
+      if (delta > length / 10) return 'Deflection exceeds span/10 — outside the small-deflection linear range.';
+      return [delta * 1000, delta];
+    },
+    example: [16.666666666666668, 0.016666666666666666],
+    assumptions: 'Linear-elastic, prismatic beam under a single point load at the free end, with no twist and no self-weight. Valid only for small deflections (rejected above span/10). Not a strength, fatigue, buckling, or structural code check.',
+    reference: { title: 'The Engineering ToolBox — Cantilever Beam Calculations', url: 'https://www.engineeringtoolbox.com/cantilever-beams-d_1848.html' },
+    keywords: ['cantilever', 'beam deflection', 'stiffness', 'elastic deflection'],
+  },
 ];

@@ -116,4 +116,23 @@ export const fundamentalsContent: Record<string, ToolContent> = {
     ],
     origin: 'Amedeo Avogadro proposed in 1811 that equal volumes of gases at the same conditions hold equal numbers of molecules. Wilhelm Ostwald coined the word “mole” in 1893, and the gas constant R settled at its exact modern value with the 2019 SI redefinition.',
   },
+  'axial-stress': {
+    how: 'Divides the concentric axial force by the cross-sectional area to give average normal stress in megapascals and pascals. A negative force yields a negative, compressive stress.',
+    vars: [
+      { sym: 'F', text: 'Concentric axial force along the member axis, in newtons.' },
+      { sym: 'A', text: 'Cross-sectional area perpendicular to the force, in square metres.' },
+      { sym: 'σ', text: 'Average normal stress, in MPa and Pa; positive in tension.' },
+    ],
+    origin: 'Augustin-Louis Cauchy introduced the modern concept of stress in the 1820s, defining it as force per unit area on an internal plane. His traction idea turned the older engineering rules into σ = F/A for simple axial loading.',
+  },
+  'trapezoid-area': {
+    how: 'Multiplies the average of the two parallel sides by the perpendicular height to get area. It also reports the median width and, for a symmetric trapezoid, the sloped side length.',
+    vars: [
+      { sym: 'a, b', text: 'Parallel sides (bases) of the trapezoid, in metres.' },
+      { sym: 'h', text: 'Perpendicular height between the bases, in metres.' },
+      { sym: 'm', text: 'Median width, the average of the two bases, in metres.' },
+      { sym: 's', text: 'Isosceles sloped side, in metres.' },
+    ],
+    origin: 'The word trapezoid comes from the Greek trapeza, meaning table, plus eidos, shape. Babylonian surveyors measured four-sided fields by the average of opposite sides times the width — a rule that is exact for trapezoids.',
+  },
 };

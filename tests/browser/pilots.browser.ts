@@ -2,7 +2,7 @@ import { expect, test, type Locator } from 'playwright/test';
 
 const pilots = [
   {
-    slug: 'voltage-divider', title: /voltage divider/i,
+    slug: 'voltage-divider', title: /^voltage divider/i,
     labels: [/^supply voltage\b/i, /^upper resistance\b/i, /^lower resistance\b/i],
     editedIndex: 0, newInput: '24', invalidInput: '',
     before: 4, after: 8, unit: 'V', tolerance: 0.001,

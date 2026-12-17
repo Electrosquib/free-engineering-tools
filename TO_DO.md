@@ -72,3 +72,7 @@ Formula references, assumptions, and examples are included. Future calculators m
 - Six new calculators (axial-stress, trapezoid-area, wire-size-awg, battery-c-rate, wheatstone-bridge, cantilever-deflection) with content, MathML and tests — done.
 - IndexNow key + `npm run indexnow`; Cloudflare Web Analytics beacon gated on `PUBLIC_CF_ANALYTICS_TOKEN`; privacy disclosure — done.
 - Remaining: owner pastes Cloudflare Web Analytics token into `.env`; owner publishes Google consent message in AdSense; outreach posts from `docs/LAUNCH.md`.
+
+## Step 12 — 200 more calculators (306 total) — built and gated (2026-12-16)
+- Data-row factory `src/engine/catalog/expr.ts` + 9 expansion domain files (`src/engine/catalog/expansion/`), plain-text→LaTeX parser `src/engine/plain-tex.ts`, refs pool `src/engine/catalog/refs.ts`.
+- 200 new tools across conversions (28), math (39), electrical (26), electronics (24), RF (14), energy (15), mechanical (33), civil (11), materials (10); 323-page build; 229 unit tests; 319 Playwright pass; deployed 2e1f7b42; IndexNow 322 URLs submitted — DONE.

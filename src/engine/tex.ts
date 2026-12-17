@@ -1,3 +1,5 @@
+import { plainToTex } from './plain-tex';
+
 /** Plain formula text -> LaTeX for build-time KaTeX MathML rendering (validated by tests/tex.test.ts). */
 export const TEX: Record<string, string> = {
   "V = I × R": "V = I \\cdot R",
@@ -167,8 +169,8 @@ export const TEX: Record<string, string> = {
 
 /**
  * Resolve LaTeX for any displayed formula: exact map entry first, then the
- * converter pattern ("1 m = 1000 mm" / "Base unit: m"), else undefined so the
- * caller falls back to plain text.
+ * converter pattern ("1 m = 1000 mm" / "Base unit: m"), then the restricted
+ * plain-text parser used by the expression-driven expansion rows.
  */
 export function texFor(formula: string): string | undefined {
   const exact = TEX[formula];
@@ -177,5 +179,5 @@ export function texFor(formula: string): string | undefined {
   if (base) return '\\text{Base unit: }\\text{' + base[1] + '}';
   const pair = /^1 (.+?) = ([\d.]+) (.+)$/.exec(formula);
   if (pair) return '1\\;\\text{' + pair[1] + '} = ' + pair[2] + '\\;\\text{' + pair[3] + '}';
-  return undefined;
+  return plainToTex(formula);
 }

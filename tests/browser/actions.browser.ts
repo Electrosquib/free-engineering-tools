@@ -15,7 +15,7 @@ test('a favorite persists and directory filtering follows add and remove', async
   await onlyFavorites.click();
   await expect(onlyFavorites).toHaveAttribute('aria-pressed', 'true');
   await expect(directory.getByRole('link')).toHaveCount(1);
-  await directory.getByRole('link', { name: /voltage divider/i }).click();
+  await directory.getByRole('link', { name: /^voltage divider/i }).click();
   await expect(favorite).toHaveAttribute('aria-pressed', 'true');
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-pressed', 'false');
@@ -25,7 +25,7 @@ test('a favorite persists and directory filtering follows add and remove', async
   await expect(directory.getByRole('link')).toHaveCount(0);
   await expect(directory.getByRole('status')).toHaveText('0 matches');
   await onlyFavorites.click();
-  await expect(directory.getByRole('link', { name: /voltage divider/i })).toBeVisible();
+  await expect(directory.getByRole('link', { name: /^voltage divider/i })).toBeVisible();
 });
 
 test('a copied share link restores values and units in an isolated session', async ({ page, context, browser }) => {

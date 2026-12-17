@@ -6,6 +6,7 @@ import { rfContent } from './rf';
 import { mechanicalContent } from './mechanical';
 import { conversionsContent } from './conversions';
 import { fundamentalsContent } from './fundamentals';
+import { expansionContent } from '../catalog/expansion';
 
 export type { ToolContent } from './types';
 
@@ -18,4 +19,5 @@ export const contentBySlug = new Map<string, ToolContent>([
   ...Object.entries(mechanicalContent),
   ...Object.entries(conversionsContent),
   ...Object.entries(fundamentalsContent),
+  ...Object.entries(expansionContent),
 ]);
